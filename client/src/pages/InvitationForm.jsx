@@ -17,7 +17,7 @@ import {
     allIdentityProviders, applicationsForInstitutionAdmin,
     newInvitation,
     requestedAuthnContextValues,
-    rolesByApplication
+    roleOptions
 } from "../api";
 import "./InvitationForm.scss";
 import {UnitHeader} from "../components/UnitHeader";
@@ -93,9 +93,10 @@ export const InvitationForm = () => {
             return;
         }
         if (isUserAllowed(AUTHORITIES.APPLICATION_MANAGER, user)) {
-            rolesByApplication(true)
-                .then(page => {
-                    const markedRoles = markAndFilterRoles(user, page.content, I18n.locale,
+            //Only fetch the minimal role data needed for the drop-down, data from Manage is too expensive
+            roleOptions()
+                .then(options => {
+                    const markedRoles = markAndFilterRoles(user, options, I18n.locale,
                         I18n.t("roles.multiple"), I18n.t("forms.and"), "name", false);
                     setInitialRole(markedRoles);
                     setRoles(markedRoles);

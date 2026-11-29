@@ -2,6 +2,7 @@ package invite.repository;
 
 import invite.model.Organisation;
 import invite.model.Role;
+import invite.model.RoleOption;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -95,6 +96,22 @@ public interface RoleRepository extends JpaRepository<Role, Long>, QueryRewriter
             """,
             nativeQuery = true)
     List<Map<String, String>> summary(String organizationGUID);
+
+    String ROLE_OPTION_FIELDS = """
+            invite.model.RoleOption(r.id, r.name, r.description, r.crmRoleId, r.organizationGUID,
+                r.defaultExpiryDays, r.defaultExpiryDate, r.enforceEmailEquality, r.eduIDOnly,
+                r.requestedAuthnContext, r.overrideSettingsAllowed, r.notifyInviter)
+            """;
+
+    @Query(value = "SELECT new " + ROLE_OPTION_FIELDS + " FROM roles r")
+    List<RoleOption> findAllRoleOptions();
+
+    @Query(value = "SELECT new " + ROLE_OPTION_FIELDS + " FROM roles r WHERE r.organizationGUID = ?1")
+    List<RoleOption> findRoleOptionsByOrganizationGUID(String organizationGUID);
+
+    @Query(value = "SELECT DISTINCT new " + ROLE_OPTION_FIELDS +
+            " FROM roles r JOIN r.applicationUsages au WHERE au.application.manageId IN ?1")
+    List<RoleOption> findRoleOptionsByManageIdIn(List<String> manageIdentifiers);
 
     List<Role> findByApplicationUsagesApplicationManageId(String manageId);
 

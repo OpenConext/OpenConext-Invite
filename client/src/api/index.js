@@ -233,6 +233,10 @@ export function rolesByApplication(force = true, pagination = {}) {
     return fetchJson(`/roles/api/v1/roles?${queryPart}`);
 }
 
+export function roleOptions() {
+    return fetchJson("/api/v1/roles/options");
+}
+
 export function rolesPerApplicationManageId(manageId) {
     return fetchJson(`/roles/api/v1/roles/application/${manageId}`);
 }
