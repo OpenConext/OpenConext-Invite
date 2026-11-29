@@ -31,6 +31,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.getAllServeEvents;
 import static invite.security.SecurityConfig.API_TOKEN_HEADER;
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -491,6 +492,75 @@ class RoleControllerTest extends AbstractTest {
         assertTrue(roleByName("Network", roles).isEduIDOnly());
         assertTrue(roleByName("Storage", roles).isEnforceEmailEquality());
         assertEquals(900, roleByName("Research", roles).getDefaultExpiryDays());
+    }
+
+    @Test
+    void roleOptionsSuperUser() throws Exception {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", SUPER_SUB);
+
+        List<Map<String, Object>> roleOptions = getRoleOptions(accessCookieFilter);
+        assertEquals(roleRepository.count(), roleOptions.size());
+        assertTrue((Boolean) roleOptionByName("Wiki", roleOptions).get("overrideSettingsAllowed"));
+        assertTrue((Boolean) roleOptionByName("Network", roleOptions).get("eduIDOnly"));
+        assertTrue((Boolean) roleOptionByName("Storage", roleOptions).get("enforceEmailEquality"));
+        assertEquals(900, roleOptionByName("Research", roleOptions).get("defaultExpiryDays"));
+        //No data from Manage is added
+        roleOptions.forEach(roleOption -> assertFalse(roleOption.containsKey("applicationMaps")));
+    }
+
+    @Test
+    void roleOptionsInstitutionAdmin() throws Exception {
+        super.stubForManagerProvidersByIdIn(EntityType.SAML20_SP, List.of("1", "2"));
+        super.stubForManagerProvidersByIdIn(EntityType.OIDC10_RP, List.of("5"));
+        super.stubForManageProvidersAllowedByIdP(ORGANISATION_GUID);
+
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/me", INSTITUTION_ADMIN_SUB,
+                institutionalAdminEntitlementOperator(ORGANISATION_GUID));
+
+        List<Map<String, Object>> roleOptions = getRoleOptions(accessCookieFilter);
+        assertEquals(3, roleOptions.size());
+        roleOptions.forEach(roleOption -> assertEquals(ORGANISATION_GUID, roleOption.get("organizationGUID")));
+    }
+
+    @Test
+    void roleOptionsApplicationManager() throws Exception {
+        super.stubForManagerProvidersByIdIn(EntityType.OIDC10_RP, List.of("6"));
+
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/me", APPLICATION_MANAGER_SUB);
+
+        List<Map<String, Object>> roleOptions = getRoleOptions(accessCookieFilter);
+        assertEquals(1, roleOptions.size());
+    }
+
+    @Test
+    void roleOptionsInviter() throws Exception {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", INVITER_SUB);
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
+                .contentType(ContentType.JSON)
+                .get("/api/v1/roles/options")
+                .then()
+                .statusCode(403);
+    }
+
+    private List<Map<String, Object>> getRoleOptions(AccessCookieFilter accessCookieFilter) {
+        return given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
+                .contentType(ContentType.JSON)
+                .get("/api/v1/roles/options")
+                .as(new TypeRef<>() {
+                });
+    }
+
+    private Map<String, Object> roleOptionByName(String name, List<Map<String, Object>> roleOptions) {
+        return roleOptions.stream().filter(roleOption -> roleOption.get("name").equals(name)).findFirst().orElseThrow();
     }
 
     @Test

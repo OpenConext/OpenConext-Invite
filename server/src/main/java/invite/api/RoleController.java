@@ -11,6 +11,7 @@ import invite.model.Application;
 import invite.model.ApplicationUsage;
 import invite.model.Authority;
 import invite.model.Role;
+import invite.model.RoleOption;
 import invite.model.RoleRequest;
 import invite.model.User;
 import invite.model.UserApplication;
@@ -164,6 +165,25 @@ public class RoleController implements ApplicationResource {
         List<Map<String, Object>> applications = roleRepository.findApplications(roleIdentifiers);
         List<Role> roles = manage.addManageMetaData(this.roleFromQuery(rolesPage, applications));
         return Pagination.of(rolesPage, roles);
+    }
+
+    @GetMapping("/options")
+    @Operation(summary = "Get role options",
+            description = "Retrieve a lightweight list of roles accessible to the authenticated user, without data from Manage")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<RoleOption>> roleOptions(@Parameter(hidden = true) User user) {
+        LOG.debug(String.format("/roles/options for user %s", user.getEduPersonPrincipalName()));
+        if (user.isSuperUser()) {
+            return ResponseEntity.ok(roleRepository.findAllRoleOptions());
+        }
+        UserPermissions.assertApplicationManager(user);
+        if (user.isInstitutionAdmin()) {
+            return ResponseEntity.ok(roleRepository.findRoleOptionsByOrganizationGUID(user.getOrganizationGUID()));
+        }
+        List<String> manageIdentifiers = user.getUserApplications().stream()
+                .map(userApplication -> userApplication.getApplication().getManageId())
+                .toList();
+        return ResponseEntity.ok(roleRepository.findRoleOptionsByManageIdIn(manageIdentifiers));
     }
 
     @GetMapping("{id}")
