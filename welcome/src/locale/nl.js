@@ -89,6 +89,7 @@ const nl = {
         schacHomeOrganization: "schacHomeOrganisatie"
     },
     invitationAccept: {
+        hi: "Hoi{{name}},",
         invitedTitle: "Je bent uitgenodigd voor de {{plural}} {{roles}}",
         expiredTitle: "Deze uitnodiging is niet meer geldig",
         validity: "De rol is {{duration}} geldig.",
@@ -96,7 +97,6 @@ const nl = {
         acceptInfo: "Door in te loggen accepteer je de rol en kun je ermee aan de slag.",
         loginToAccept: "Inloggen om de rol te accepteren",
         receivedFrom: "Uitnodiging ontvangen van:",
-        hi: "Hoi{{name}},",
         nextStep: "Volgende: veel plezier met je nieuwe rol",
         expired: "Deze uitnodiging is verlopen op {{expiryDate}}",
         expiredInfo: "Neem contact op met degene die je uitnodigde en vraag hen je een nieuwe uitnodiging te sturen.",
