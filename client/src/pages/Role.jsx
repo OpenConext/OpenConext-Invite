@@ -3,7 +3,8 @@ import {InfoTooltip} from "../components/InfoTooltip";
 import {
     ChalkboardTeacherIcon as InstitutionAdminIcon,
     ChatCircleSlashIcon as SvgAllowanceNoTalking,
-    DatabaseIcon as CrmIcon
+    DatabaseIcon as CrmIcon,
+    ShieldCheckIcon as PolicyIcon
 } from "@phosphor-icons/react";
 import React, {useEffect, useState} from "react";
 import {institutionAdminsbyRole, managersByRoleId, roleByID, searchInvitations, searchUserRolesByRoleId} from "../api";
@@ -14,7 +15,6 @@ import {useAppStore} from "../stores/AppStore";
 import {UnitHeader} from "../components/UnitHeader";
 import WebsiteIcon from "../icons/network-information.svg";
 import PersonIcon from "../icons/persons.svg";
-import PolicyIcon from "@surfnet/sds/icons/illustrative-icons/lock.svg";
 import {allowedToEditRole, AUTHORITIES, highestAuthority, isUserAllowed, urnFromRole} from "../utils/UserRole";
 import Tabs from "../components/Tabs";
 import {Page} from "../components/Page";
