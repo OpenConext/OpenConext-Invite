@@ -7,6 +7,7 @@ import invite.logging.AccessLogger;
 import invite.logging.Event;
 import invite.mail.MailBox;
 import invite.manage.Manage;
+import invite.manage.PolicyService;
 import invite.model.*;
 import invite.provision.ProvisioningService;
 import invite.provision.scim.GroupURN;
@@ -69,6 +70,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
     private final UserRoleOperations userRoleOperations;
     private final String groupUrnPrefix;
     private final UserRepository userRepository;
+    private final PolicyService policyService;
 
 
     public InternalInviteController(RoleRepository roleRepository,
@@ -79,7 +81,8 @@ public class InternalInviteController implements ApplicationResource, Invitation
                                     Manage manage,
                                     InvitationRepository invitationRepository,
                                     ProvisioningService provisioningService,
-                                    @Value("${voot.group_urn_domain}") String groupUrnPrefix, UserRepository userRepository) {
+                                    @Value("${voot.group_urn_domain}") String groupUrnPrefix, UserRepository userRepository,
+                                    PolicyService policyService) {
         this.roleRepository = roleRepository;
         this.userRoleRepository = userRoleRepository;
         this.applicationRepository = applicationRepository;
@@ -93,6 +96,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
         this.roleOperations = new RoleOperations(this);
         this.invitationOperations = new InvitationOperations(this);
         this.userRepository = userRepository;
+        this.policyService = policyService;
     }
 
     @GetMapping("/roles")
@@ -352,6 +356,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
         RemoteUserPermissions.assertApplicationAccess(remoteUser, role);
 
         provisioningService.deleteGroupRequest(role);
+        policyService.removeRoleFromPolicies(role, role.applicationsUsed());
         roleRepository.delete(role);
 
         AccessLogger.role(LOG, Event.Deleted, remoteUser, role);
@@ -472,6 +477,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
         manage.addManageMetaData(List.of(role));
         boolean isNew = role.getId() == null;
         List<String> previousApplicationIdentifiers = new ArrayList<>();
+        List<Application> previousApplications = new ArrayList<>();
         boolean nameChanged = false;
         if (!isNew) {
             Role previousRole = roleRepository.findById(role.getId()).orElseThrow(() -> new NotFoundException("Role not found"));
@@ -480,6 +486,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
             role.setIdentifier(previousRole.getIdentifier());
             role.setOrganizationGUID(previousRole.getOrganizationGUID());
             previousApplicationIdentifiers.addAll(previousRole.applicationIdentifiers());
+            previousApplications.addAll(previousRole.applicationsUsed());
             nameChanged = !previousRole.getName().equals(role.getName());
         }
         roleOperations.syncRoleApplicationUsages(role);
@@ -490,6 +497,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
         } else {
             provisioningService.updateGroupRequest(previousApplicationIdentifiers, saved, nameChanged);
         }
+        policyService.syncRolePolicies(saved, previousApplications, saved.applicationsUsed());
 
         AccessLogger.role(LOG, isNew ? Event.Created : Event.Updated, remoteUser, role);
 

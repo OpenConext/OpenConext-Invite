@@ -153,6 +153,8 @@ feature:
   enable-performance-seed: False
   allow-for-eduid-only-enforcement-for-non-guests: False
   invite-accept-add-login_hint: True
+  # Automatically add / remove role urns to / from simple PdP policies of the role applications (see #626)
+  enable-auto-pdp-policy: True
 
 # We don't encode in-memory passwords, so we need to prefix them with {noop}
 external-api-configuration:

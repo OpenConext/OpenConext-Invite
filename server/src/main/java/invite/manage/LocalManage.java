@@ -192,7 +192,14 @@ public final class LocalManage implements Manage {
     }
 
     @Override
-    public Map<String, Object> updatePolicy(Map<String, Object> policy) {
+    public synchronized Map<String, Object> updatePolicy(Map<String, Object> policy) {
+        //Keep the update in memory, so local development reflects the changes
+        Object id = policy.getOrDefault("id", policy.get("_id"));
+        List<Map<String, Object>> policies = this.allProviders.get(EntityType.POLICY);
+        List<Map<String, Object>> updatedPolicies = policies.stream()
+                .map(existing -> Objects.equals(existing.get("_id"), id) ? policy : existing)
+                .collect(Collectors.toList());
+        this.allProviders.put(EntityType.POLICY, updatedPolicies);
         return policy;
     }
 

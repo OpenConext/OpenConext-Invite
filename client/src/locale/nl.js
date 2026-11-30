@@ -149,7 +149,11 @@ const nl = {
         contactAdmin: "Contact rolmanager(s)",
         institutionAdmin: "Institution admins: {{names}}",
         noInstitutionAdmin: "Er zijn geen instellings-admins voor deze rol",
-        crmRoleImmutable: "CRM rollen zijn read-only"
+        crmRoleImmutable: "CRM rollen zijn read-only",
+        policyAutoManagedIncluded: "Toegang tot {{application}} is beperkt door PDP-regel <strong>{{name}}</strong>. Deze rol wordt automatisch aan de regel toegevoegd",
+        policyAutoManaged: "Toegang tot {{application}} is beperkt door PDP-regel <strong>{{name}}</strong>. Deze rol is (nog) niet aan de regel toegevoegd",
+        policyManual: "Toegang tot {{application}} is beperkt door PDP-regel <strong>{{name}}</strong>. Deze regel wordt niet automatisch bijgewerkt",
+        policyInactive: "PDP-regel <strong>{{name}}</strong> voor {{application}} is niet actief"
     },
     roles: {
         title: "Toegangsrollen",

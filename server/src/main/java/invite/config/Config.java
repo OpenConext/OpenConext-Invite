@@ -29,6 +29,7 @@ public class Config {
     private String languages;
     private String environment;
     private List<RequestedAuthnContext> acrRequirements;
+    private boolean autoPdpPolicy;
 
     public Config(Config base) {
         this.clientUrl = base.clientUrl;
@@ -44,6 +45,7 @@ public class Config {
         this.languages = base.languages;
         this.environment = base.environment;
         this.acrRequirements = base.acrRequirements;
+        this.autoPdpPolicy = base.autoPdpPolicy;
     }
 
     public Config withAuthenticated(boolean authenticated) {
@@ -63,6 +65,11 @@ public class Config {
 
     public Config withGroupUrnPrefix(String groupUrnPrefix) {
         this.setGroupUrnPrefix(groupUrnPrefix);
+        return this;
+    }
+
+    public Config withAutoPdpPolicy(boolean autoPdpPolicy) {
+        this.setAutoPdpPolicy(autoPdpPolicy);
         return this;
     }
 

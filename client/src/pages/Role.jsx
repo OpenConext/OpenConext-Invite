@@ -11,6 +11,7 @@ import PersonIcon from "../icons/persons.svg";
 import CrmIcon from "@surfnet/sds/icons/illustrative-icons/database-check.svg";
 import InstitutionAdminIcon from "@surfnet/sds/icons/illustrative-icons/presentation-amphitheater.svg";
 import SvgAllowanceNoTalking from "@surfnet/sds/icons/functional-icons/allowance-no-talking.svg";
+import PolicyIcon from "@surfnet/sds/icons/illustrative-icons/lock.svg";
 import {allowedToEditRole, AUTHORITIES, highestAuthority, isUserAllowed, urnFromRole} from "../utils/UserRole";
 import Tabs from "../components/Tabs";
 import {Page} from "../components/Page";
@@ -137,6 +138,26 @@ export const Role = () => {
             })
     }
 
+    const policyKey = policy => {
+        if (!policy.active) {
+            return "role.policyInactive";
+        }
+        if (policy.autoManaged) {
+            return policy.containsRole ? "role.policyAutoManagedIncluded" : "role.policyAutoManaged";
+        }
+        return "role.policyManual";
+    }
+
+    const policies = role => {
+        return (role.applicationMaps || [])
+            .filter(m => !isEmpty(m) && !m.unknown && !isEmpty(m.policies))
+            .map(m => m.policies.map(policy => ({
+                ...policy,
+                application: m[`name:${I18n.locale}`] || m["name:en"]
+            })))
+            .flat();
+    }
+
     const getActions = () => {
         const actions = [];
         if (allowedToEditRole(user, role) && isEmpty(role.crmRoleId)) {
@@ -225,6 +246,16 @@ export const Role = () => {
                                 <Tooltip tip={I18n.t("roles.unknownInManageToolTip")} standalone={true}
                                          clickable={true}/>
                             </div>}
+                        {(config.autoPdpPolicy && !role.unknownInManage) && policies(role).map((policy, index) =>
+                            <div className={"meta-data-row"} key={`policy-${index}`}>
+                                <PolicyIcon/>
+                                <span dangerouslySetInnerHTML={{
+                                    __html: DOMPurify.sanitize(I18n.t(policyKey(policy), {
+                                        name: policy.name,
+                                        application: policy.application
+                                    }))
+                                }}/>
+                            </div>)}
                         {(!isEmpty(role.crmRoleId) && showCrm) &&
                             <div className={"meta-data-row"}>
                                 <CrmIcon/>

@@ -110,11 +110,12 @@ public class UserController {
                           @Value("${config.eduid-idp-schac-home-organization}") String eduidIdpSchacHomeOrganization,
                           @Value("${config.server-url}") String serverBaseURL,
                           @Value("${voot.group_urn_domain}") String groupUrnPrefix,
+                          @Value("${feature.enable-auto-pdp-policy:false}") boolean autoPdpPolicy,
                           ProvisioningService provisioningService) {
         this.invitationRepository = invitationRepository;
         this.roleRepository = roleRepository;
         this.provisioningService = provisioningService;
-        this.config = config.withGroupUrnPrefix(groupUrnPrefix);
+        this.config = config.withGroupUrnPrefix(groupUrnPrefix).withAutoPdpPolicy(autoPdpPolicy);
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         this.manage = manage;

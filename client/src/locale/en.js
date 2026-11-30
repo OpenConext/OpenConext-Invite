@@ -149,7 +149,11 @@ const en = {
         contactAdmin: "Contact role manager(s)",
         institutionAdmin: "Institution admins: {{names}}",
         noInstitutionAdmin: "There are no institution admins for this role",
-        crmRoleImmutable: "CRM roles are read-only"
+        crmRoleImmutable: "CRM roles are read-only",
+        policyAutoManagedIncluded: "Access to {{application}} is restricted by PDP policy <strong>{{name}}</strong>. This role is automatically included in the policy",
+        policyAutoManaged: "Access to {{application}} is restricted by PDP policy <strong>{{name}}</strong>. This role is not (yet) included in the policy",
+        policyManual: "Access to {{application}} is restricted by PDP policy <strong>{{name}}</strong>. This policy is not maintained automatically",
+        policyInactive: "PDP policy <strong>{{name}}</strong> for {{application}} is not active"
     },
     roles: {
         title: "Access Roles",
