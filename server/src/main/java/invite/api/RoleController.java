@@ -7,6 +7,7 @@ import invite.logging.AccessLogger;
 import invite.logging.Event;
 import invite.manage.EntityType;
 import invite.manage.Manage;
+import invite.manage.PolicyService;
 import invite.model.Application;
 import invite.model.ApplicationUsage;
 import invite.model.Authority;
@@ -96,6 +97,7 @@ public class RoleController implements ApplicationResource {
     private final RoleOperations roleOperations;
     private final String groupUrnPrefix;
     private final UserRepository userRepository;
+    private final PolicyService policyService;
 
     public RoleController(RoleRepository roleRepository,
                           UserRoleRepository userRoleRepository,
@@ -104,7 +106,8 @@ public class RoleController implements ApplicationResource {
                           Manage manage,
                           ProvisioningService provisioningService,
                           @Value("${voot.group_urn_domain}") String groupUrnPrefix,
-                          UserRepository userRepository) {
+                          UserRepository userRepository,
+                          PolicyService policyService) {
         this.roleRepository = roleRepository;
         this.userRoleRepository = userRoleRepository;
         this.applicationRepository = applicationRepository;
@@ -114,6 +117,7 @@ public class RoleController implements ApplicationResource {
         this.roleOperations = new RoleOperations(this);
         this.groupUrnPrefix = groupUrnPrefix;
         this.userRepository = userRepository;
+        this.policyService = policyService;
     }
 
     @GetMapping("")
@@ -197,6 +201,7 @@ public class RoleController implements ApplicationResource {
 
         UserPermissions.assertRoleAccess(userFromDB, role, Authority.INVITER);
         manage.addManageMetaData(List.of(role));
+        policyService.addPolicySummaries(role);
         return ResponseEntity.ok(role);
     }
 
@@ -335,6 +340,7 @@ public class RoleController implements ApplicationResource {
 
         provisioningService.deleteGroupRequest(role);
         provisioningService.deleteUserRequest(role);
+        policyService.removeRoleFromPolicies(role, role.applicationsUsed());
         roleRepository.deleteRoleById(role.getId());
 
         AccessLogger.role(LOG, Event.Deleted, user, role);
@@ -355,6 +361,7 @@ public class RoleController implements ApplicationResource {
             //We don't allow shortName, identifier, URN, CRM or audit changes after creation. Must be done before any of these are evaluated
             role.copyImmutableAttributes(previousRole);
         }
+        List<Application> previousApplications = new ArrayList<>();
         Optional<UserRole> optionalUserRole = user.userRoleForRole(role);
         boolean immutableApplicationUsages = (!user.isSuperUser() &&
                 optionalUserRole.isPresent() && optionalUserRole.get().getAuthority().equals(Authority.MANAGER)) ||
@@ -368,6 +375,7 @@ public class RoleController implements ApplicationResource {
                 role.setOrganizationGUID(previousRole.getOrganizationGUID());
             }
             previousApplicationIdentifiers.addAll(previousRole.applicationIdentifiers());
+            previousApplications.addAll(previousRole.applicationsUsed());
             if (immutableApplicationUsages) {
                 role.setApplicationUsages(previousRole.getApplicationUsages());
             } else {
@@ -387,6 +395,7 @@ public class RoleController implements ApplicationResource {
         } else {
             provisioningService.updateGroupRequest(previousApplicationIdentifiers, saved, nameChanged);
         }
+        policyService.syncRolePolicies(saved, previousApplications, saved.applicationsUsed());
         AccessLogger.role(LOG, isNew ? Event.Created : Event.Updated, user, role);
 
         return ResponseEntity.ok(saved);

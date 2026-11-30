@@ -1,6 +1,10 @@
 import {Spinner} from "@surfnet/curve-react";
 import {InfoTooltip} from "../components/InfoTooltip";
-import {ChalkboardTeacherIcon as InstitutionAdminIcon, ChatCircleSlashIcon as SvgAllowanceNoTalking, DatabaseIcon as CrmIcon} from "@phosphor-icons/react";
+import {
+    ChalkboardTeacherIcon as InstitutionAdminIcon,
+    ChatCircleSlashIcon as SvgAllowanceNoTalking,
+    DatabaseIcon as CrmIcon
+} from "@phosphor-icons/react";
 import React, {useEffect, useState} from "react";
 import {institutionAdminsbyRole, managersByRoleId, roleByID, searchInvitations, searchUserRolesByRoleId} from "../api";
 import I18n from "../locale/I18n";
@@ -10,6 +14,7 @@ import {useAppStore} from "../stores/AppStore";
 import {UnitHeader} from "../components/UnitHeader";
 import WebsiteIcon from "../icons/network-information.svg";
 import PersonIcon from "../icons/persons.svg";
+import PolicyIcon from "@surfnet/sds/icons/illustrative-icons/lock.svg";
 import {allowedToEditRole, AUTHORITIES, highestAuthority, isUserAllowed, urnFromRole} from "../utils/UserRole";
 import Tabs from "../components/Tabs";
 import {Page} from "../components/Page";
@@ -165,6 +170,26 @@ export const Role = () => {
             })
     }
 
+    const policyKey = policy => {
+        if (!policy.active) {
+            return "role.policyInactive";
+        }
+        if (policy.autoManaged) {
+            return policy.containsRole ? "role.policyAutoManagedIncluded" : "role.policyAutoManaged";
+        }
+        return "role.policyManual";
+    }
+
+    const policies = role => {
+        return (role.applicationMaps || [])
+            .filter(m => !isEmpty(m) && !m.unknown && !isEmpty(m.policies))
+            .map(m => m.policies.map(policy => ({
+                ...policy,
+                application: m[`name:${I18n.locale}`] || m["name:en"]
+            })))
+            .flat();
+    }
+
     const getActions = () => {
         const actions = [];
         if (allowedToEditRole(user, role) && isEmpty(role.crmRoleId)) {
@@ -251,6 +276,16 @@ export const Role = () => {
                                 <span className="unknown-in-manage">{I18n.t("roles.unknownInManage")} </span>
                                 <InfoTooltip tip={I18n.t("roles.unknownInManageToolTip")}/>
                             </div>}
+                        {(config.autoPdpPolicy && !role.unknownInManage) && policies(role).map((policy, index) =>
+                            <div className={"meta-data-row"} key={`policy-${index}`}>
+                                <PolicyIcon/>
+                                <span dangerouslySetInnerHTML={{
+                                    __html: DOMPurify.sanitize(I18n.t(policyKey(policy), {
+                                        name: policy.name,
+                                        application: policy.application
+                                    }))
+                                }}/>
+                            </div>)}
                         {(!isEmpty(role.crmRoleId) && showCrm) &&
                             <div className={"meta-data-row"}>
                                 <CrmIcon/>

@@ -37,6 +37,8 @@ public class Config {
     private boolean feedbackWidgetEnabled;
     //Feature toggle for the dark / light mode switcher; on unless explicitly disabled
     private boolean themeSwitcherEnabled = true;
+    //Feature to auto-sync PdP rules and applications
+    private boolean autoPdpPolicy;
 
     public Config(Config base) {
         this.clientUrl = base.clientUrl;
@@ -56,6 +58,7 @@ public class Config {
         this.accessUrl = base.accessUrl;
         this.feedbackWidgetEnabled = base.feedbackWidgetEnabled;
         this.themeSwitcherEnabled = base.themeSwitcherEnabled;
+        this.autoPdpPolicy = base.autoPdpPolicy;
     }
 
     public Config withAuthenticated(boolean authenticated) {
@@ -75,6 +78,11 @@ public class Config {
 
     public Config withGroupUrnPrefix(String groupUrnPrefix) {
         this.setGroupUrnPrefix(groupUrnPrefix);
+        return this;
+    }
+
+    public Config withAutoPdpPolicy(boolean autoPdpPolicy) {
+        this.setAutoPdpPolicy(autoPdpPolicy);
         return this;
     }
 

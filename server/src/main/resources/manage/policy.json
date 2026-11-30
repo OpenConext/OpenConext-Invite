@@ -88,5 +88,48 @@
       "policyId": "urn:surfconext:xacml:policy:id:test",
       "eid": 88263
     }
+  },
+  {
+    "_id": "3",
+    "version": 0,
+    "type": "policy",
+    "revision": {
+      "number": 0,
+      "created": "2026-11-29T10:18:17.012+00:00",
+      "updatedBy": "urn:collab:person:example.com:admin"
+    },
+    "data": {
+      "metaDataFields": {},
+      "name": "Storage Invite Policy",
+      "entityid": "Storage Invite Policy",
+      "description": "A user is only allowed to access 'https://storage' when the user is a member of an Invite role",
+      "serviceProviderIds": [
+        {
+          "name": "https://storage"
+        }
+      ],
+      "serviceProvidersNegated": false,
+      "identityProviderIds": [],
+      "attributes": [
+        {
+          "name": "urn:collab:group:surfteams.nl",
+          "value": "urn:mace:surf.nl:test.surfaccess.nl:a6b8a1e2-0c3f-4b0e-9d3a-1f2e3d4c5b6a:storage_users",
+          "groupID": 0,
+          "negated": false
+        }
+      ],
+      "loas": [],
+      "denyAdvice": "Access Denied",
+      "denyRule": false,
+      "allAttributesMustMatch": false,
+      "userDisplayName": "",
+      "authenticatingAuthorityName": "",
+      "denyAdviceNl": "Toegang geweigerd",
+      "active": true,
+      "type": "reg",
+      "revisionnote": "test",
+      "policyId": "urn:surfconext:xacml:policy:id:storage_invite_policy",
+      "eid": 88264
+    }
   }
 ]
