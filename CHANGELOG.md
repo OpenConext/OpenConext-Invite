@@ -5,10 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## 1.2.5
 
 - Bugfix for the user profile page crashing with "Cannot read properties of undefined (reading 'logo')" when viewing
   another user: `/api/v1/users/other/{id}` now populates the application metadata of the user's applications
+- [Fetching all roles for super-user times out](https://github.com/OpenConext/OpenConext-Invite/issues/626)
+- [Auto PDP versie 0.1](https://github.com/OpenConext/OpenConext-Invite/issues/626)
+- [Extend SCIM user messages with enterprise extension and schacHome organisation](https://github.com/OpenConext/OpenConext-Invite/issues/873)
+
+## 1.2.4
+
+- Role update security fix
 
 ## 1.2.3
 
