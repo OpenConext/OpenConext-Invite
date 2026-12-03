@@ -97,7 +97,7 @@ const nl = {
     access: {
         SUPER_USER: "Superuser",
         INSTITUTION_ADMIN: "Instellingsadmin",
-        APPLICATION_MANAGER: "Role creator",
+        APPLICATION_MANAGER: "Rolmaker",
         MANAGER: "Rolmanager",
         INVITER: "Uitnodiger",
         GUEST: "Gebruiker",
