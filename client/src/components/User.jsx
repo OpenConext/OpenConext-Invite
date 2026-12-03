@@ -143,7 +143,9 @@ export const User = ({user, other, config, currentUser, otherInstitutionAdmins})
         .filter(role => role.authority !== AUTHORITIES.GUEST || currentUser.superUser);
     const filteredApplications = (user.applications || []).filter(app => filterApplication(app, queryApplication));
     const filteredUserApplications = (user.userApplications || [])
-        .map(app => app.applicationMap).filter(app => filterApplication(app, queryUserApplication));
+        .map(app => app.applicationMap)
+        .filter(app => !isEmpty(app))
+        .filter(app => filterApplication(app, queryUserApplication));
     const allCardApplications = reduceApplicationFromUserRoles(filteredUserRoles, I18n.locale);
 
     const hasRoles = !isEmpty(user.userRoles.filter(role => role.authority !== AUTHORITIES.GUEST || currentUser.superUser))
