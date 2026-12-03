@@ -121,12 +121,12 @@ export const Roles = () => {
         {
             key: "name",
             header: I18n.t("roles.accessRole"),
-            mapper: role => <span className="role-name">{role.name}</span>
+            mapper: role => <span className="cut-off-line" title={role.name}>{role.name}</span>
         },
         {
             key: "description",
             header: I18n.t("roles.description"),
-            mapper: role => <span className={"cut-of-lines"}>{role.description}</span>
+            mapper: role => <span className="cut-off-line" title={role.description}>{role.description}</span>
         },
         {
             nonSortable: true,

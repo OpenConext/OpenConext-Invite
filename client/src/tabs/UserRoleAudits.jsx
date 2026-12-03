@@ -85,7 +85,7 @@ export const UserRoleAudits = () => {
         {
             key: "roleName",
             header: I18n.t("userRoleAudit.roleName"),
-            mapper: userRoleAudit => userRoleAudit.roleName
+            mapper: userRoleAudit => <span className="cut-off-line" title={userRoleAudit.roleName}>{userRoleAudit.roleName}</span>
         },
         {
             key: "action",

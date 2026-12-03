@@ -6,12 +6,11 @@
     width: 100%;
 }
 
-.cut-of-lines {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
+.cut-off-line {
+    display: block;
     overflow: hidden;
-    word-break: break-word;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 section.actions {

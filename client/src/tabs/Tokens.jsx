@@ -190,7 +190,7 @@ export const Tokens = () => {
             key: "description",
             class: `description ${user.superUser ? "small" : ""} `,
             header: I18n.t("tokens.description"),
-            mapper: token => <span className={"cut-of-lines"}>{token.description}</span>
+            mapper: token => <span className="cut-off-line" title={token.description}>{token.description}</span>
         },
         {
             key: "owner",
