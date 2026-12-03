@@ -83,7 +83,7 @@ export const Application = () => {
         {
             key: "name",
             header: I18n.t("applications.accessRole"),
-            mapper: role => <span>{role.name}</span>
+            mapper: role => <span className="cut-off-line" title={role.name}>{role.name}</span>
         },
         {
             key: "description",
