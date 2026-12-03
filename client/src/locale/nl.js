@@ -132,7 +132,7 @@ const nl = {
         noRolesNoApplicationsInstitutionAdmin: "Je bent instellingsadmin, maar je hebt geen rollen en je instelling heeft blijkbaar ook geen toegang tot applicaties.",
         noRolesInfoApplicationManager: "Je hebt geen rollen. Je bent een role creator en je kan rollen aanmaken",
         noRolesInfoApplicationManagerOther: "{{name}} heeft geen  rollen, maar is een role creator en kan rollen aanmaken",
-        guestRoleOnly: "Je bent geen admin. Ben je op zoek naar de <a href='{{welcomeUrl}}'>applicaties waar je toegang to hebt</a>?",
+        guestRoleOnly: "Je bent geen admin. Ben je op zoek naar de <a href='{{welcomeUrl}}'>applicaties waar je toegang toe hebt</a>?",
         rolesInfo: "Je hebt de volgende rollen",
         applicationsInfo: "Je hebt toegang tot de volgende applicaties",
         noRolesFound: "Geen rollen gevonden.",
