@@ -17,7 +17,7 @@ jobs:
     environment: deploy
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.versioncheck.outputs.version }}
+      version: ${{ steps.versionupdate.outputs.version || steps.versioncheck.outputs.version }}
 
     steps:
       - uses: actions/checkout@v7
@@ -48,10 +48,16 @@ jobs:
           exit 1
         if: github.event_name == 'workflow_dispatch' && ( !endsWith(steps.versioncheck.outputs.version, '-SNAPSHOT'))
 
-      - name: Exit when a production build is triggered, and the github tag is not the same as the version in pom.xml
+      - name: Update the pom.xml versions to match the git tag
+        id: versionupdate
         run: |
-          echo echo "Project version ${{ steps.versioncheck.outputs.version }} does not match git tag ${{ github.ref_name }}"
-          exit 1
+          echo "::warning::pom.xml version ${{ steps.versioncheck.outputs.version }} does not match git tag ${{ github.ref_name }} - updating pom.xml to ${{ github.ref_name }}"
+          mvn --batch-mode versions:set -DnewVersion=${{ github.ref_name }} -DgenerateBackupPoms=false
+          echo "version=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pom.xml */pom.xml
+          git commit -m "Set version to ${{ github.ref_name }}"
         if: github.event_name != 'workflow_dispatch' && steps.versioncheck.outputs.version != github.ref_name
 
       - name: Set up JDK 21 for snapshots
@@ -63,7 +69,7 @@ jobs:
           server-id: openconext-snapshots
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
-        if: ( endsWith(steps.versioncheck.outputs.version, '-SNAPSHOT'))
+        if: ( endsWith(steps.versionupdate.outputs.version || steps.versioncheck.outputs.version, '-SNAPSHOT'))
 
       - name: Set up JDK 21 for releases
         uses: actions/setup-java@v6
@@ -74,7 +80,7 @@ jobs:
           server-id: openconext-releases
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
-        if: ${{!( endsWith(steps.versioncheck.outputs.version, '-SNAPSHOT')) }}
+        if: ${{!( endsWith(steps.versionupdate.outputs.version || steps.versioncheck.outputs.version, '-SNAPSHOT')) }}
 
       - name: Node
         uses: actions/setup-node@v7
