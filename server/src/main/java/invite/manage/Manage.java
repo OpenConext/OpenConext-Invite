@@ -191,7 +191,14 @@ public interface Manage {
         //Add the metadata to the userApplication
         userApplications.forEach(userApplication -> {
                     Map<String, Object> provider = transformProvider(remoteApplications.get(userApplication.getApplication().getManageId()));
-                    userApplication.setApplicationMap(provider);});
+                    if (CollectionUtils.isEmpty(provider)) {
+                        //If remote manage is not behaving
+                        userApplication.setApplicationMap(new HashMap<>(Map.of("unknown", true)));
+                    } else {
+                        //Need new Map in case the same provider is referenced more than once
+                        userApplication.setApplicationMap(new HashMap<>(provider));
+                    }
+                });
         return userApplications;
     }
 

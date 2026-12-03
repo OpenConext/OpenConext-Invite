@@ -19,11 +19,12 @@ export const InvitationRoleCard = ({
                                    }) => {
     const navigate = useNavigate();
 
-    const multiApp = applicationMaps.length > 1;
-    const application = applicationMaps[0];
-    const logo = multiApp ? <MultipleIcon/> : application.logo;
-    const name = multiApp ? splitListSemantically(applicationMaps.map(app => roleName(app, I18n.locale)), I18n.t("forms.and")) :
-        roleName(application, I18n.locale);
+    const applications = applicationMaps || [];
+    const multiApp = applications.length > 1;
+    const application = applications[0];
+    const logo = multiApp ? <MultipleIcon/> : application?.logo;
+    const applicationNames = applications.map(app => roleName(app, I18n.locale));
+    const name = splitListSemantically(applicationNames, I18n.t("forms.and"));
 
     const children =
         <div key={index} className="user-role">
