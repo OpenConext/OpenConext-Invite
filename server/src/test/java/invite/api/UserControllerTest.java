@@ -929,6 +929,45 @@ class UserControllerTest extends AbstractTest {
     }
 
     @Test
+    void otherWithUserApplicationMap() throws Exception {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", SUPER_SUB);
+        Long id = userRepository.findBySubIgnoreCase(APPLICATION_MANAGER_SUB).get().getId();
+        //For UserApplication enrichments
+        stubForManagerProvidersByIdIn(EntityType.OIDC10_RP, List.of("6"));
+
+        User user = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParams("id", id)
+                .get("/api/v1/users/other/{id}")
+                .as(User.class);
+        Map<String, Object> applicationMap = user.getUserApplications().iterator().next().getApplicationMap();
+        assertNotNull(applicationMap);
+        assertEquals("Cloud EN", applicationMap.get("name:en"));
+    }
+
+    @Test
+    void otherWithUnknownUserApplication() throws Exception {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", SUPER_SUB);
+        Long id = userRepository.findBySubIgnoreCase(APPLICATION_MANAGER_SUB).get().getId();
+        //The application no longer exists in Manage
+        stubForManagerProvidersByIdIn(EntityType.OIDC10_RP, List.of());
+
+        User user = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParams("id", id)
+                .get("/api/v1/users/other/{id}")
+                .as(User.class);
+        Map<String, Object> applicationMap = user.getUserApplications().iterator().next().getApplicationMap();
+        assertEquals(true, applicationMap.get("unknown"));
+    }
+
+    @Test
     void meForUserWithOrganisation() throws Exception {
         //Regression: the lazy organisation must not be serialized, as there is no session left at that point
         AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", KB_USER_SUB);

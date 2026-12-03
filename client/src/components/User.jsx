@@ -89,7 +89,7 @@ export const User = ({user, other, config, currentUser, otherInstitutionAdmins})
             <div key={index} className={"user-role"}>
                 <Logo src={logo} alt={"provider"} className={"provider"}/>
                 <section className={"user-role-info"}>
-                    <h3>{application.name}</h3>
+                    <h3>{(isEmpty(application.name) || application.name === "undefined") ? I18n.t("roles.unknownInManage") : application.name}</h3>
                     <MoreLessText txt={application.organizationName}/>
                 </section>
             </div>;
@@ -125,7 +125,8 @@ export const User = ({user, other, config, currentUser, otherInstitutionAdmins})
         .filter(role => role.authority !== AUTHORITIES.GUEST || currentUser.superUser);
     const filteredApplications = (user.applications || []).filter(app => filterApplication(app, queryApplication));
     const filteredUserApplications = (user.userApplications || [])
-        .map(app => app.applicationMap).filter(app => filterApplication(app, queryUserApplication));
+        .map(app => app.applicationMap)
+        .filter(app => !isEmpty(app) && filterApplication(app, queryUserApplication));
 
     const hasRoles = !isEmpty(user.userRoles.filter(role => role.authority !== AUTHORITIES.GUEST || currentUser.superUser))
 

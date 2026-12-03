@@ -203,6 +203,7 @@ public class UserController {
         other.setCrmOrganisation(other.getOrganisation());
         List<Role> roles = other.getUserRoles().stream().map(UserRole::getRole).toList();
         manage.addManageMetaData(roles);
+        manage.addManageMetaData(other.getUserApplications());
         if (!user.isSuperUser()) {
             UserPermissions.assertInstitutionAdmin(user);
             //We need to ensure the institution admin has access to at least one of the roles
