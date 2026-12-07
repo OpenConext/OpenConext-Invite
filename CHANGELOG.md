@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - [Fetching all roles for super-user times out](https://github.com/OpenConext/OpenConext-Invite/issues/626)
 - [Auto PDP versie 0.1](https://github.com/OpenConext/OpenConext-Invite/issues/626)
 - [Extend SCIM user messages with enterprise extension and schacHome organisation](https://github.com/OpenConext/OpenConext-Invite/issues/873)
+- [Institutional eduID no longer overwrites the internalPlaceholderIdentifier as SCIM externalId](https://github.com/OpenConext/OpenConext-Invite/issues/891)
 
 ## 1.2.4
 
