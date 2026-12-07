@@ -54,10 +54,6 @@ jobs:
           echo "::warning::pom.xml version ${{ steps.versioncheck.outputs.version }} does not match git tag ${{ github.ref_name }} - updating pom.xml to ${{ github.ref_name }}"
           mvn --batch-mode versions:set -DnewVersion=${{ github.ref_name }} -DgenerateBackupPoms=false
           echo "version=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add pom.xml */pom.xml
-          git commit -m "Set version to ${{ github.ref_name }}"
         if: github.event_name != 'workflow_dispatch' && steps.versioncheck.outputs.version != github.ref_name
 
       - name: Set up JDK 21 for snapshots
