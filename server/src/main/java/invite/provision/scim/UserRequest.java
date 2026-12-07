@@ -1,10 +1,12 @@
 package invite.provision.scim;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import invite.model.User;
 import invite.provision.Provisioning;
 import invite.provision.ScimUserIdentifier;
+import lombok.AccessLevel;
 import lombok.Getter;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -23,6 +25,9 @@ import java.util.List;
  *
  * The username which is used by the Invite server can be configured in Manage with the `scim_user_identifier`
  * attribute, and defaults to the EPPN.
+ *
+ * When the user has an internalPlaceholderIdentifier (from an invitation), that identifier is always used as the
+ * externalId, also when the userName is replaced by the institutional eduID (see {@link #setInsitutionalEduID(String)}).
  */
 @Getter
 public class UserRequest implements Serializable {
@@ -42,6 +47,9 @@ public class UserRequest implements Serializable {
     private final List<PhoneNumber> phoneNumbers;
     @JsonProperty(ENTERPRISE_EXTENSION_URN)
     private final EnterpriseUser enterpriseUser;
+    @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    private boolean externalIdFromPlaceholder;
 
     public UserRequest(User user, Provisioning provisioning) {
         String resolvedUserName = this.resolveUserName(user, provisioning);
@@ -64,6 +72,7 @@ public class UserRequest implements Serializable {
                 : null;
         if (StringUtils.hasText(user.getInternalPlaceholderIdentifier())) {
             this.externalId = user.getInternalPlaceholderIdentifier();
+            this.externalIdFromPlaceholder = true;
         }
     }
 
@@ -74,7 +83,10 @@ public class UserRequest implements Serializable {
 
     public void setInsitutionalEduID(String eduIDValue) {
         this.userName = eduIDValue;
-        this.externalId = eduIDValue;
+        //The internalPlaceholderIdentifier takes precedence as externalId
+        if (!this.externalIdFromPlaceholder) {
+            this.externalId = eduIDValue;
+        }
     }
 
 
