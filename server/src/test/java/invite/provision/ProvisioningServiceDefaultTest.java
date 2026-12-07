@@ -79,6 +79,28 @@ class ProvisioningServiceDefaultTest extends AbstractTest {
     }
 
     @Test
+    void newUserRequestWithEduIDProvisioningAndInternalPlaceholderIdentifier() throws JsonProcessingException {
+        User user = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
+        String internalPlaceholderIdentifier = UUID.randomUUID().toString();
+        user.setInternalPlaceholderIdentifier(internalPlaceholderIdentifier);
+        this.stubForManageProvisioning(List.of("1"));
+
+        String eduIdForInstitution = UUID.randomUUID().toString();
+        super.stubForProvisionEduID(eduIdForInstitution);
+
+        this.stubForCreateScimUser();
+        provisioningService.newUserRequest(user);
+        ServeEvent serveEvent = this.mockServer.getAllServeEvents().stream()
+                .filter(event -> event.getRequest().getUrl().equalsIgnoreCase("/api/scim/v2/Users"))
+                .findFirst()
+                .orElseThrow(IllegalArgumentException::new);
+        Map<String, Object> userRequest = objectMapper.readValue(serveEvent.getRequest().getBodyAsString(), new TypeReference<>() {
+        });
+        assertEquals(eduIdForInstitution, userRequest.get("userName"));
+        assertEquals(internalPlaceholderIdentifier, userRequest.get("externalId"));
+    }
+
+    @Test
     void newUserRequestWithExternalPlaceholderIdentifier() throws JsonProcessingException {
         User user = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
         String internalPlaceholderIdentifier = UUID.randomUUID().toString();

@@ -58,6 +58,30 @@ class UserRequestTest {
     }
 
     @Test
+    void institutionalEduIDReplacesUserNameAndExternalId() {
+        UserRequest userRequest = new UserRequest(user, getProvisioning(ScimUserIdentifier.eduID));
+        userRequest.setInsitutionalEduID("institutional-eduid");
+        assertEquals("institutional-eduid", userRequest.getUserName());
+        assertEquals("institutional-eduid", userRequest.getExternalId());
+    }
+
+    @Test
+    void institutionalEduIDDoesNotOverwriteInternalPlaceholderIdentifier() throws Exception {
+        String placeholder = UUID.randomUUID().toString();
+        user.setInternalPlaceholderIdentifier(placeholder);
+        UserRequest userRequest = new UserRequest(user, getProvisioning(ScimUserIdentifier.eduID));
+        userRequest.setInsitutionalEduID("institutional-eduid");
+        assertEquals("institutional-eduid", userRequest.getUserName());
+        assertEquals(placeholder, userRequest.getExternalId());
+
+        String json = ObjectMapperHolder.objectMapper.writeValueAsString(userRequest);
+        Map<String, Object> payload = ObjectMapperHolder.objectMapper.readValue(json, new TypeReference<>() {
+        });
+        assertEquals(placeholder, payload.get("externalId"));
+        assertFalse(payload.containsKey("externalIdFromPlaceholder"));
+    }
+
+    @Test
     void externalIdEmail() {
         Provisioning provisioning = getProvisioning(ScimUserIdentifier.email);
         UserRequest userRequest = new UserRequest(user, provisioning);
