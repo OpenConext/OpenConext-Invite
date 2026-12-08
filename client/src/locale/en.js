@@ -9,6 +9,23 @@ const en = {
         nl: "Dutch",
     },
     landing: {
+        access: {
+            title: "Welcome to\nSURF Access",
+            intro: "You will now find your SURFconext Invite roles in SURF Access. Log in with your existing account.",
+            featuresTitle: "Manage access, in one place.",
+            publish: {
+                title: "Publish apps",
+                info: "Make applications available to education and research institutions."
+            },
+            activate: {
+                title: "Activate apps",
+                info: "Find new applications in the app catalogue and activate them for your institution."
+            },
+            manage: {
+                title: "Manage access",
+                info: "Use rules, roles and collaborations to decide who gets access."
+            }
+        },
         header: {
             title: "Manage access to your applications",
             login: "Log in",

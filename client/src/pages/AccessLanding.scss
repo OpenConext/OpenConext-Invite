@@ -1,0 +1,274 @@
+@use "../styles/vars.scss";
+
+// Same horizontal alignment for the header, hero and features: 1320px of content with a 40px gutter
+.access-landing-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+
+    @media (max-width: vars.$mobile-width) {
+        padding: 0 20px;
+    }
+}
+
+.access-landing {
+    display: flex;
+    flex-direction: column;
+    color: var(--foreground);
+
+    h1, h2, h3, p {
+        margin: 0;
+        color: var(--foreground);
+    }
+
+    .access-landing-header {
+        background-color: var(--card);
+        border-bottom: 1px solid var(--border);
+
+        .access-landing-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 64px;
+        }
+
+        .access-logo {
+            display: block;
+            width: 161px;
+            height: 56px;
+            margin: 4px 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+
+    .access-landing-hero {
+        background-color: var(--accent);
+        overflow: hidden;
+
+        .access-landing-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 560px;
+        }
+
+        .introduction {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 24px;
+            max-width: 620px;
+
+            h1 {
+                font-size: 72px;
+                font-weight: 600;
+                line-height: 1;
+                // The title has a fixed line break
+                white-space: pre-line;
+            }
+
+            p {
+                max-width: 590px;
+                font-size: 24px;
+                line-height: 32px;
+            }
+
+            button[data-slot="button"] {
+                width: 200px;
+                height: 40px;
+                font-size: 16px;
+            }
+
+            @media (max-width: vars.$mobile-width) {
+                padding: 48px 0;
+
+                h1 {
+                    font-size: 48px;
+                }
+
+                p {
+                    font-size: 20px;
+                    line-height: 28px;
+                }
+            }
+        }
+    }
+
+    // Decorative composition on a fixed 660 x 560 canvas, scaled as a whole on smaller screens
+    .illustration {
+        position: relative;
+        flex-shrink: 0;
+        width: 660px;
+        height: 560px;
+
+        @media (max-width: 1399px) {
+            zoom: 0.8;
+        }
+
+        @media (max-width: 1179px) {
+            zoom: 0.6;
+        }
+
+        @media (max-width: vars.$tablet-width - 125px) {
+            display: none;
+        }
+
+        .block, .card, .arrow {
+            position: absolute;
+        }
+
+        .block {
+            border-radius: 18px;
+
+            &.top {
+                left: 249px;
+                top: 93px;
+                width: 165px;
+                height: 86px;
+                background-color: #7befc0;
+            }
+
+            &.right {
+                left: 505px;
+                top: 179px;
+                width: 195px;
+                height: 130px;
+                background-color: #d5e2fa;
+            }
+
+            &.left {
+                left: 0;
+                top: 299px;
+                width: 146px;
+                height: 84px;
+                background-color: #d5e2fa;
+            }
+
+            &.bottom {
+                left: 221px;
+                top: 394px;
+                width: 186px;
+                height: 94px;
+                background-color: #31e19b;
+                opacity: 0.8;
+            }
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            background-color: white;
+            filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.08));
+
+            &.access {
+                left: 333.19px;
+                top: 249.11px;
+                width: 331.58px;
+                height: 213.81px;
+                transform: rotate(2deg);
+
+                img {
+                    width: 257.6px;
+                    height: 89.6px;
+                }
+            }
+
+            &.invite-card {
+                left: 31.03px;
+                top: 154.88px;
+                width: 262.73px;
+                height: 154.01px;
+                transform: rotate(-3deg);
+            }
+        }
+
+        .invite-logo {
+            display: flex;
+            align-items: flex-end;
+            gap: 10.4px;
+            box-sizing: content-box;
+            width: 149px;
+            padding: 20.8px;
+            border-radius: 10.4px;
+            background-color: #008939;
+
+            img {
+                display: block;
+                width: 92.2px;
+                height: 46.8px;
+            }
+
+            span {
+                color: white;
+                font-family: Nunito, var(--font-sans);
+                font-size: 18.2px;
+                font-weight: 700;
+            }
+        }
+
+        .arrow {
+            left: 257.9px;
+            top: 201.25px;
+            width: 136.49px;
+            height: 94.24px;
+            transform: rotate(-8.16deg);
+        }
+    }
+
+    .access-landing-features {
+        padding: 64px 0;
+
+        h2 {
+            margin-bottom: 48px;
+            font-size: 36px;
+            font-weight: 600;
+            line-height: 40px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 48px;
+
+            @media (max-width: vars.$mobile-width) {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            h3 {
+                font-size: 24px;
+                font-weight: 600;
+                line-height: 32px;
+            }
+
+            p {
+                color: var(--muted-foreground);
+                font-size: 20px;
+                line-height: 28px;
+            }
+        }
+    }
+}
+
+// The public footer follows the width of the landing page
+.invite.invite-public.with-access-landing footer.public-footer {
+    min-height: 92px;
+    box-sizing: border-box;
+    padding: 16px max(24px, calc((100% - 1280px) / 2));
+}

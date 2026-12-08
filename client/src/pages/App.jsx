@@ -9,6 +9,7 @@ import {InviteFooter} from "../components/InviteFooter";
 import {useAppStore} from "../stores/AppStore";
 import {configuration, csrf, me} from "../api";
 import {Login} from "./Login";
+import {AccessLanding} from "./AccessLanding";
 import {Home} from "./Home";
 import {Flash} from "../components/Flash";
 import {Header} from "../components/Header";
@@ -160,9 +161,12 @@ export const App = () => {
         );
     }
 
+    //With SURF Access connected the landing page has its own design, including its header
+    const accessLanding = location.pathname === "/login" && config.accessMenuEnabled !== false;
+
     return (
-        <div className="invite invite-public">
-            <Header/>
+        <div className={`invite invite-public${accessLanding ? " with-access-landing" : ""}`}>
+            {!accessLanding && <Header/>}
             <Flash/>
             {impersonator && <Impersonating/>}
             <div className="public-content">
@@ -173,7 +177,7 @@ export const App = () => {
                         <Route path="/home" element={<Busy/>}/>
                         <Route path="invitation/accept"
                                element={<Invitation authenticated={false}/>}/>
-                        <Route path="login" element={<Login/>}/>
+                        <Route path="login" element={accessLanding ? <AccessLanding/> : <Login/>}/>
                         <Route path="deadend" element={<InviteOnly/>}/>
                         <Route path="missingAttributes" element={<MissingAttributes/>}/>
                         <Route path="/*" element={<NotFound/>}/>

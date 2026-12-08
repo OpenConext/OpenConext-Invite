@@ -9,6 +9,23 @@ const nl = {
         nl: "Nederlands",
     },
     landing: {
+        access: {
+            title: "Welkom in\nSURF Access",
+            intro: "SURFconext Invite rollen vind je voortaan in SURF Access. Je logt in met je bestaande account.",
+            featuresTitle: "Toegang regelen, op één plek.",
+            publish: {
+                title: "Apps publiceren",
+                info: "Maak applicaties beschikbaar voor onderwijs- en onderzoeksinstellingen."
+            },
+            activate: {
+                title: "Apps activeren",
+                info: "Vind nieuwe applicaties in de app-catalogus en activeer ze voor je instelling."
+            },
+            manage: {
+                title: "Toegang beheren",
+                info: "Bepaal met regels, rollen en samenwerkingen wie toegang krijgt."
+            }
+        },
         header: {
             title: "Toegang tot je applicaties",
             login: "Inloggen",

@@ -10,6 +10,23 @@ const pt = {
         pt: "Português",
     },
     landing: {
+        access: {
+            title: "Bem-vindo ao\nSURF Access",
+            intro: "Os seus grupos de acesso do SURFconext Invite passam a estar no SURF Access. Inicie sessão com a sua conta atual.",
+            featuresTitle: "Gerir o acesso, num só lugar.",
+            publish: {
+                title: "Publicar aplicações",
+                info: "Disponibilize aplicações a instituições de ensino e investigação."
+            },
+            activate: {
+                title: "Ativar aplicações",
+                info: "Encontre novas aplicações no catálogo e ative-as para a sua instituição."
+            },
+            manage: {
+                title: "Gerir acessos",
+                info: "Defina com regras, grupos de acesso e colaborações quem tem acesso."
+            }
+        },
         header: {
             title: "Gerir acesso às suas aplicações",
             login: "Iniciar sessão",
