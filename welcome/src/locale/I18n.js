@@ -2,6 +2,7 @@ import en from "./en";
 import nl from "./nl";
 
 import {I18n as I18nRemote} from "i18n-js";
+import {enOverride, nlOverride} from "../appCustomizations";
 
 import {getParameterByName} from "../utils/QueryParameters";
 import {isEmpty} from "../utils/Utils";
@@ -13,6 +14,9 @@ const I18n = new I18nRemote({
     en: en,
     nl: nl,
 });
+
+// Per-key overrides; i18n-js store() deep-merges, so only differing keys are needed
+[["en", enOverride], ["nl", nlOverride]].forEach(([locale, override]) => override && I18n.store({[locale]: override}));
 
 // DetermineLanguage based on parameter, cookie and finally navigator
 let parameterByName = getParameterByName("lang", window.location.search);
