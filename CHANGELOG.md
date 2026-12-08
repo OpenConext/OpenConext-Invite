@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 1.2.6
+
+- [Institutional eduID no longer overwrites the internalPlaceholderIdentifier as SCIM externalId](https://github.com/OpenConext/OpenConext-Invite/issues/891)
+
+
 ## 1.2.5
 
 - Bugfix for the user profile page crashing with "Cannot read properties of undefined (reading 'logo')" when viewing
@@ -12,7 +17,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - [Fetching all roles for super-user times out](https://github.com/OpenConext/OpenConext-Invite/issues/626)
 - [Auto PDP versie 0.1](https://github.com/OpenConext/OpenConext-Invite/issues/626)
 - [Extend SCIM user messages with enterprise extension and schacHome organisation](https://github.com/OpenConext/OpenConext-Invite/issues/873)
-- [Institutional eduID no longer overwrites the internalPlaceholderIdentifier as SCIM externalId](https://github.com/OpenConext/OpenConext-Invite/issues/891)
 
 ## 1.2.4
 
