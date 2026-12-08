@@ -13,7 +13,8 @@ Restart the dev server / application after creating or removing a symlink.
 
 ## client
 
-Expects `app-customizations/client/index.js` exporting `enOverride`, `nlOverride` and / or `ptOverride`. Only the keys that differ from the defaults in `client/src/locale` are needed.
+Expects `app-customizations/client/index.js` exporting `appCustomization` and / or `enOverride`, `nlOverride`, `ptOverride`.
+`appCustomization` slots (React nodes, e.g. an SVG import used as `<Logo />`): `appLogo` (sidebar brand logo) and `footerLogo`. Omitted slots keep the default, `null` removes the slot. Only the keys that differ from the defaults in `client/src/locale` are needed.
 
 ```shell
 ln -sfn ../../../app-customizations/client client/src/appCustomizations/myCustomizations
@@ -27,7 +28,7 @@ unlink client/src/appCustomizations/myCustomizations
 
 ## welcome
 
-Expects `app-customizations/welcome/index.js` exporting `enOverride` and / or `nlOverride`. Only the keys that differ from the defaults in `welcome/src/locale` are needed.
+Expects `app-customizations/welcome/index.js` exporting `appCustomization` and / or `enOverride`, `nlOverride`. `appCustomization` slot: `footerLogo`, same semantics as in `client`. Only the keys that differ from the defaults in `welcome/src/locale` are needed.
 
 ```shell
 ln -sfn ../../../app-customizations/welcome welcome/src/appCustomizations/myCustomizations
