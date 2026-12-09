@@ -22,8 +22,8 @@ export const accessUrl = config => ((config && config.accessUrl) || import.meta.
 
 // Access runs on another domain and can't read our storage or cookies, so the organization (optional)
 // and the language travel in the url
-export const withCrossAppParams = (href, organizationId) => {
-    const params = new URLSearchParams();
+export const withCrossAppParams = (href, organizationId, extraParams = {}) => {
+    const params = new URLSearchParams(extraParams);
     if (organizationId) {
         params.set("organizationId", organizationId);
     }
@@ -62,7 +62,8 @@ export const allMenuGroups = [
     {
         label: null,
         items: [
-            {name: mainMenuItems.home, path: "/home", Logo: HomeIcon}
+            //login=true makes Access sign the user in (SSO) instead of showing the public home page
+            {name: mainMenuItems.home, path: "/home?login=true", Logo: HomeIcon}
         ]
     },
     {

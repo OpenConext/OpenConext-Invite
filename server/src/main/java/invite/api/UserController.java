@@ -181,6 +181,18 @@ public class UserController {
                 .map(UserRole::getRole)
                 .filter(role -> StringUtils.hasText(role.getOrganizationGUID()))
                 .collect(Collectors.groupingBy(Role::getOrganizationGUID, TreeMap::new, Collectors.counting()));
+        //Role-creators (users with UserApplications) are not necessarily a member of roles. For them the organizations
+        //are the institutions (coin:institution_guid) of the applications - SP / RP - they are linked to in Manage
+        if (!user.getUserApplications().isEmpty()) {
+            Map<EntityType, List<String>> manageIdentifiersByType = user.getUserApplications().stream()
+                    .map(UserApplication::getApplication)
+                    .collect(Collectors.groupingBy(Application::getManageType,
+                            Collectors.mapping(Application::getManageId, Collectors.toList())));
+            manageIdentifiersByType.forEach((type, ids) -> manage.providersByIdIn(type, ids).stream()
+                    .map(provider -> (String) provider.get("institutionGuid"))
+                    .filter(StringUtils::hasText)
+                    .forEach(guid -> roleCountPerOrganizationGUID.putIfAbsent(guid, 0L)));
+        }
         List<Map<String, Object>> organizations = roleCountPerOrganizationGUID.entrySet().stream()
                 .flatMap(entry -> manage.identityProvidersByInstitutionalGUID(entry.getKey()).stream()
                         .map(identityProvider -> {

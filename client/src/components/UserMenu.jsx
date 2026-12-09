@@ -35,8 +35,15 @@ export const UserMenu = ({user, variant = "header", organizationName}) => {
         logout().then(() => {
             //The sidebar and header are only for authenticated users, so switch to the public layout directly
             markExplicitLogout();
-            navigate("/login");
             useAppStore.setState(() => ({authenticated: false, user: {}, impersonator: null, breadcrumbPath: []}));
+            //When SURF Access is connected the user lands on the home page of Access, after being logged out in Invite
+            if (config.accessMenuEnabled !== false && accessUrl(config)) {
+                //Access runs on another domain, so it's told via the url to end its own session as well and to not
+                //sign the user in again through SSO
+                window.location.href = withCrossAppParams(`${accessUrl(config)}/home`, null, {logout: "true"});
+            } else {
+                navigate("/login");
+            }
         });
     }
 

@@ -103,7 +103,11 @@ export const Home = () => {
         });
     }
 
-    const heading = currentTab === "roles" ? I18n.t("roles.heading") : I18n.t(`tabs.${currentTab}`);
+    //When SURF Access is connected, all of the tabs below belong to the one Roles section
+    const accessMenuEnabled = useAppStore(state => state.config.accessMenuEnabled) !== false;
+    const rolesSectionTabs = ["roles", "users", "applications", "audit", "tokens"];
+    const heading = (currentTab === "roles" || (accessMenuEnabled && rolesSectionTabs.includes(currentTab))) ?
+        I18n.t("roles.heading") : I18n.t(`tabs.${currentTab}`);
     return (
         <div className="home">
             <div className="mod-home-container">
