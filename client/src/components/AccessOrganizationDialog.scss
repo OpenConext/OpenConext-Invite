@@ -1,0 +1,109 @@
+@use "../styles/vars" as *;
+
+.access-organization-dialog {
+    gap: $gap-lg;
+    padding: 40px;
+    max-width: 460px;
+
+    [data-slot="dialog-title"] {
+        font-size: $title-size-xl;
+        line-height: 36px;
+        font-weight: 600;
+    }
+
+    p {
+        margin: 0;
+        line-height: 24px;
+    }
+
+    .access-organizations {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-xs;
+
+        p.found {
+            font-size: 12px;
+            font-weight: 700;
+            line-height: normal;
+            text-transform: uppercase;
+            color: var(--muted-foreground);
+        }
+    }
+
+    .access-organization {
+        display: flex;
+        align-items: center;
+        gap: $gap-xs;
+        width: 100%;
+        padding: $gap-sm 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: var(--background);
+        cursor: pointer;
+        text-align: left;
+
+        &:hover {
+            background-color: var(--accent);
+        }
+
+        .access-organization-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            border-radius: 3px;
+            background-color: white;
+            overflow: hidden;
+
+            img {
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
+
+            svg {
+                width: 28px;
+                height: 28px;
+                color: var(--muted-foreground);
+            }
+        }
+
+        .access-organization-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+
+            .name {
+                font-size: 15px;
+                font-weight: 600;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .count {
+                font-size: 13px;
+                color: var(--muted-foreground);
+            }
+        }
+
+        .caret {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .other-organization {
+        display: flex;
+        align-items: center;
+
+        button {
+            padding: 0 4px;
+        }
+    }
+}

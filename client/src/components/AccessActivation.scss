@@ -1,0 +1,42 @@
+@use "../styles/vars" as *;
+
+.access-activation {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding: 0 $gap-xs $gap-sm;
+    border-bottom: 1px solid var(--border);
+
+    .access-activation-card {
+        display: flex;
+        flex-direction: column;
+        gap: $gap-xs;
+        padding: $gap-md;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+
+        p {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 24px;
+        }
+
+        button {
+            width: 100%;
+        }
+    }
+
+    .access-activation-header {
+        display: flex;
+        align-items: center;
+        gap: $gap-xs;
+        font-weight: 600;
+        line-height: 24px;
+
+        svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+    }
+}

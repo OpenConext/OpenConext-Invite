@@ -156,6 +156,74 @@ class UserControllerTest extends AbstractTest {
     }
 
     @Test
+    void menuPassesOrganizationGuid() throws Exception {
+        //The institution admin has an organizationGUID, Access needs it for users it does not know yet
+        stubFor(get(urlPathMatching("/access/api/external/v1/menu"))
+                .withQueryParam("sub", equalTo(INSTITUTION_ADMIN_SUB))
+                .withQueryParam("organization_guid", equalTo(ORGANISATION_GUID))
+                .withBasicAuth("invite", "secret")
+                .willReturn(aResponse()
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(objectMapper.writeValueAsString(Map.of(
+                                "menuItems", List.of("home", "invite"),
+                                "organizations", List.of(),
+                                "unknownExternalUser", false)))));
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/menu", INSTITUTION_ADMIN_SUB);
+
+        Map<String, Object> menu = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .get(accessCookieFilter.apiURL())
+                .as(new TypeRef<>() {
+                });
+        assertEquals(List.of("home", "invite"), menu.get("menuItems"));
+        assertFalse((Boolean) menu.get("unknownExternalUser"));
+    }
+
+    @Test
+    void accessOrganizations() throws Exception {
+        //The manager manages the Wiki role, which belongs to ORGANISATION_GUID
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/access-organizations", MANAGE_SUB);
+        stubFor(post(urlPathMatching("/manage/api/internal/search/saml20_idp")).willReturn(aResponse()
+                .withHeader("Content-Type", "application/json")
+                .withBody(objectMapper.writeValueAsString(localManage.identityProvidersByInstitutionalGUID(ORGANISATION_GUID)))));
+
+        List<Map<String, Object>> organizations = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .get(accessCookieFilter.apiURL())
+                .as(new TypeRef<>() {
+                });
+        assertFalse(organizations.isEmpty());
+        organizations.forEach(organization -> {
+            assertEquals(ORGANISATION_GUID, organization.get("organizationGUID"));
+            assertEquals(1, organization.get("roleCount"));
+            assertNotNull(organization.get("manageIdentifier"));
+            assertNotNull(organization.get("name:en"));
+        });
+    }
+
+    @Test
+    void accessOrganizationsGuest() throws Exception {
+        //Guest roles are not managed by the user
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/access-organizations", GUEST_SUB);
+
+        List<Map<String, Object>> organizations = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .get(accessCookieFilter.apiURL())
+                .as(new TypeRef<>() {
+                });
+        assertTrue(organizations.isEmpty());
+    }
+
+    @Test
     void configExposesAccessMenuEnabled() {
         Map<String, Object> res = given()
                 .when()

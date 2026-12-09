@@ -27,6 +27,7 @@ import {menu as fetchMenu} from "../api";
 import {persistOrganization, readRequestedOrganization, stripOrganizationParam} from "../utils/Organization";
 import {UserMenu} from "./UserMenu";
 import logoUrl from "../icons/logo2.svg?url";
+import {AccessActivation} from "./AccessActivation";
 
 export const SharedMenu = () => {
 
@@ -57,8 +58,11 @@ export const SharedMenu = () => {
     const currentOrganization = menuModel.currentOrganization || organizations[0];
     const canSwitchOrganization = organizations.length > 1;
 
+    //External users unknown in Access only see the roles of Invite and are offered to activate SURF Access
+    const unknownExternalUser = menuModel.unknownExternalUser === true;
+    const visibleMenuItems = unknownExternalUser ? [mainMenuItems.invite] : (menuModel.menuItems || []);
     const visibleGroups = allMenuGroups
-        .map(group => ({...group, items: group.items.filter(item => (menuModel.menuItems || []).includes(item.name))}))
+        .map(group => ({...group, items: group.items.filter(item => visibleMenuItems.includes(item.name))}))
         .filter(group => group.items.length > 0);
     const hrefFor = item => withCrossAppParams(`${ACCESS_URL}${item.path.replace("organizationId", currentOrganization?.id)}`);
 
@@ -138,6 +142,7 @@ export const SharedMenu = () => {
                         </SidebarGroupContent>
                     </SidebarGroup>
                 )}
+                {unknownExternalUser && <AccessActivation accessUrl={ACCESS_URL}/>}
             </SidebarContent>
             <SidebarFooter>
                 <SidebarMenu>

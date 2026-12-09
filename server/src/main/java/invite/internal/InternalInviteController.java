@@ -185,6 +185,41 @@ public class InternalInviteController implements ApplicationResource, Invitation
         return ResponseEntity.ok(roles);
     }
 
+    @GetMapping("/has-roles/{sub}")
+    @PreAuthorize("hasAnyRole('ACCESS')")
+    @Transactional(readOnly = true)
+    @Hidden
+    public ResponseEntity<Boolean> hasRoles(@Parameter(hidden = true) @AuthenticationPrincipal RemoteUser remoteUser,
+                                                @PathVariable("sub") String sub) {
+        LOG.debug(String.format("/has-roles by remoteUser %s for user %s", remoteUser.getName(), sub));
+
+        Optional<User> optionalUser = this.userRepository.findBySubIgnoreCase(sub);
+        if (optionalUser.isEmpty()) {
+            LOG.debug(String.format("/has-roles 'false' for unknown user %s", sub));
+            return ResponseEntity.ok(false);
+        }
+        User user = optionalUser.get();
+
+        if (user.isInstitutionAdmin() || user.isSuperUser()) {
+            LOG.debug(String.format("/has-roles 'true' for super user or institution admin %s", sub));
+            return ResponseEntity.ok(true);
+        }
+        long roleCount = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.getAuthority().equals(Authority.GUEST))
+                .count();
+        if (roleCount > 0) {
+            LOG.debug(String.format("/has-roles 'true' for user %s because of %s roles", sub, roleCount));
+            return ResponseEntity.ok(true);
+        }
+        boolean isApplicationManager = !user.getUserApplications().isEmpty();
+        if (isApplicationManager) {
+            LOG.debug(String.format("/has-roles 'true' for application manager %s", sub));
+            return ResponseEntity.ok(true);
+        }
+        LOG.debug(String.format("/has-roles 'false' for %s", sub));
+        return ResponseEntity.ok(false);
+    }
+
     @GetMapping("/roles/{id}")
     @PreAuthorize("hasAnyRole('SP_DASHBOARD','ACCESS')")
     @Hidden

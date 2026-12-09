@@ -556,6 +556,77 @@ class InternalInviteControllerTest extends AbstractTest {
                 .statusCode(HttpStatus.FORBIDDEN.value());
     }
 
+    @Test
+    void hasRolesSuperUser() {
+        assertTrue(hasRoles(SUPER_SUB));
+    }
+
+    @Test
+    void hasRolesInstitutionAdmin() {
+        assertTrue(hasRoles(INSTITUTION_ADMIN_SUB));
+    }
+
+    @Test
+    void hasRolesUserRole() {
+        assertTrue(hasRoles(MANAGE_SUB));
+    }
+
+    @Test
+    void hasRolesApplicationManager() {
+        assertTrue(hasRoles(APPLICATION_MANAGER_SUB));
+    }
+
+    @Test
+    void hasRolesGuestOnlyHasNoRoles() {
+        assertFalse(hasRoles(GUEST_SUB));
+    }
+
+    @Test
+    void hasRolesSubIgnoreCase() {
+        assertTrue(hasRoles(MANAGE_SUB.toUpperCase()));
+    }
+
+    @Test
+    void hasRolesUnknownUser() {
+        assertFalse(hasRoles("urn:collab:person:example.com:nope"));
+    }
+
+    @Test
+    void hasRolesForbiddenForSpDashboard() {
+        given()
+                .when()
+                .auth().preemptive().basic("sp_dashboard", "secret")
+                .accept(ContentType.JSON)
+                .pathParam("sub", MANAGE_SUB)
+                .get("/api/external/v1/internal/invite/has-roles/{sub}")
+                .then()
+                .statusCode(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
+    void hasRolesUnauthenticated() {
+        given()
+                .when()
+                .accept(ContentType.JSON)
+                .pathParam("sub", MANAGE_SUB)
+                .get("/api/external/v1/internal/invite/has-roles/{sub}")
+                .then()
+                .statusCode(HttpStatus.UNAUTHORIZED.value());
+    }
+
+    private boolean hasRoles(String sub) {
+        return given()
+                .when()
+                .auth().preemptive().basic("access_dashboard", "invite_access_dashboard_secret")
+                .accept(ContentType.JSON)
+                .pathParam("sub", sub)
+                .get("/api/external/v1/internal/invite/has-roles/{sub}")
+                .then()
+                .statusCode(HttpStatus.OK.value())
+                .extract()
+                .as(Boolean.class);
+    }
+
     private List<String> rolesMine(String sub) {
         return rolesMineRoles(sub).stream().map(Role::getName).toList();
     }

@@ -93,6 +93,11 @@ export function menu(organizationId) {
     return fetchJson(`/roles/api/v1/users/menu${query}`, {}, {}, false);
 }
 
+//The organizations (identity providers) of the roles the user manages, suggested when activating SURF Access
+export function accessOrganizations() {
+    return fetchJson("/roles/api/v1/users/access-organizations", {}, {}, false);
+}
+
 export function me() {
     return fetchJson("/roles/api/v1/users/me", {}, {}, false);
 }

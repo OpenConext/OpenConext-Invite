@@ -15,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,18 +43,29 @@ public class AccessMenuClient {
         this.restTemplate.getInterceptors().add(new BasicAuthenticationInterceptor(userName, password));
     }
 
+    /**
+     * The sub and the organization GUID of the user are passed, so Access can tell for users it does not know (yet)
+     * whether they are external (eduID / guest) users or users of an institution, and which organizations apply.
+     */
     @SuppressWarnings("unchecked")
-    public Map<String, Object> menu(String sub, String organizationId) {
+    public Map<String, Object> menu(String sub, String organizationId, String organizationGuid) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(uri).queryParam("sub", "{sub}");
+        Map<String, String> uriVariables = new HashMap<>();
+        uriVariables.put("sub", sub);
         if (StringUtils.hasText(organizationId)) {
             builder.queryParam("organizationId", "{organizationId}");
+            uriVariables.put("organizationId", organizationId);
+        }
+        if (StringUtils.hasText(organizationGuid)) {
+            builder.queryParam("organization_guid", "{organizationGuid}");
+            uriVariables.put("organizationGuid", organizationGuid);
         }
         HttpHeaders headers = new HttpHeaders();
         headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
         try {
             //No retries, a menu is not worth waiting for
             return restTemplate.exchange(builder.build(false).toUriString(), HttpMethod.GET, new HttpEntity<>(headers), Map.class,
-                    organizationId == null ? Map.of("sub", sub) : Map.of("sub", sub, "organizationId", organizationId)).getBody();
+                    uriVariables).getBody();
         } catch (RuntimeException e) {
             LOG.warn(String.format("Could not fetch the Access menu for %s: %s", sub, e.getMessage()));
             return fallback();

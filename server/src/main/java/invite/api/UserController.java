@@ -69,10 +69,12 @@ import java.nio.charset.Charset;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import static invite.SwaggerOpenIdConfig.API_TOKENS_SCHEME_NAME;
@@ -164,7 +166,36 @@ public class UserController {
             return ResponseEntity.ok(AccessMenuClient.disabled());
         }
         //The sub is taken from the authenticated user, never from the request. If Access is not available we fall back to Invite only
-        return ResponseEntity.ok(accessMenuClient.menu(user.getSub(), organizationId));
+        return ResponseEntity.ok(accessMenuClient.menu(user.getSub(), organizationId, user.getOrganizationGUID()));
+    }
+
+    @GetMapping("access-organizations")
+    @Operation(summary = "Get the organizations of the roles the current user manages",
+            description = "Retrieve the institutions (identity providers) of the roles the current user is inviter, manager or application manager of, with the number of those roles. Used to suggest an organization when the user is not known in SURF Access")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<Map<String, Object>>> accessOrganizations(@Parameter(hidden = true) User user) {
+        LOG.debug(String.format("/access-organizations for user %s", user.getEduPersonPrincipalName()));
+
+        Map<String, Long> roleCountPerOrganizationGUID = user.getUserRoles().stream()
+                .filter(userRole -> userRole.getAuthority().hasEqualOrHigherRights(Authority.INVITER))
+                .map(UserRole::getRole)
+                .filter(role -> StringUtils.hasText(role.getOrganizationGUID()))
+                .collect(Collectors.groupingBy(Role::getOrganizationGUID, TreeMap::new, Collectors.counting()));
+        List<Map<String, Object>> organizations = roleCountPerOrganizationGUID.entrySet().stream()
+                .flatMap(entry -> manage.identityProvidersByInstitutionalGUID(entry.getKey()).stream()
+                        .map(identityProvider -> {
+                            //Can't use Map.of as values can be null
+                            Map<String, Object> organization = new HashMap<>();
+                            organization.put("organizationGUID", entry.getKey());
+                            organization.put("manageIdentifier", identityProvider.get("_id"));
+                            organization.put("name:en", identityProvider.get("name:en"));
+                            organization.put("name:nl", identityProvider.get("name:nl"));
+                            organization.put("logo", identityProvider.get("logo"));
+                            organization.put("roleCount", entry.getValue());
+                            return organization;
+                        }))
+                .toList();
+        return ResponseEntity.ok(organizations);
     }
 
     @GetMapping("institutionAdmins")
