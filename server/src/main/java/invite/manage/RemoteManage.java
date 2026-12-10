@@ -3,14 +3,12 @@ package invite.manage;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.support.BasicAuthenticationInterceptor;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.ResponseErrorHandler;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.util.*;
 import java.util.stream.Stream;
@@ -27,13 +25,18 @@ public class RemoteManage implements Manage {
     };
 
     private final String url;
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestClient restClient;
 
     public RemoteManage(String url, String user, String password) {
         this.url = url;
-        restTemplate.getInterceptors().add(new BasicAuthenticationInterceptor(user, password));
-        ResponseErrorHandler resilientErrorHandler = new ResilientErrorHandler();
-        restTemplate.setErrorHandler(resilientErrorHandler);
+        this.restClient = RestClient.builder()
+                .requestInterceptor(new BasicAuthenticationInterceptor(user, password))
+                .defaultStatusHandler(HttpStatusCode::isError, new ResilientErrorHandler())
+                .build();
+    }
+
+    private List<Map<String, Object>> postForList(String uri, Object body) {
+        return restClient.post().uri(uri).body(body).retrieve().body(List.class);
     }
 
     @Override
@@ -54,7 +57,7 @@ public class RemoteManage implements Manage {
         String param = identifiers.stream().map(id -> String.format("\"%s\"", id)).collect(joining(","));
         String body = String.format("{ \"id\": { \"$in\": [%s]}}", param);
         String manageUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, entityType.collectionName());
-        List<Map<String, Object>> providers = restTemplate.postForObject(manageUrl, body, List.class);
+        List<Map<String, Object>> providers = postForList(manageUrl, body);
         if (providers != null) {
             LOG.debug(String.format("Got %d results for providersByIdIn", providers.size()));
         }
@@ -75,7 +78,7 @@ public class RemoteManage implements Manage {
                 "REQUESTED_ATTRIBUTES", List.of("entityid")
         );
         String manageUrl = String.format("%s/manage/api/internal/search/%s", url, EntityType.SAML20_IDP.collectionName());
-        List<Map<String, Object>> providers = restTemplate.postForObject(manageUrl, body, List.class);
+        List<Map<String, Object>> providers = postForList(manageUrl, body);
         if (providers != null) {
             LOG.debug(String.format("Got %d results for idpEntityIdentifiersByServiceEntityId", providers.size()));
         }
@@ -89,7 +92,7 @@ public class RemoteManage implements Manage {
 
         String body = String.format("{\"data.entityid\":\"%s\"}", entityID);
         String manageUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, entityType.collectionName());
-        List<Map<String, Object>> providers = restTemplate.postForObject(manageUrl, body, List.class);
+        List<Map<String, Object>> providers = postForList(manageUrl, body);
         List<Map<String, Object>> allProviders = transformProvider(providers);
         if (allProviders != null) {
             LOG.debug(String.format("Got %d results for providerByEntityID", allProviders.size()));
@@ -102,7 +105,7 @@ public class RemoteManage implements Manage {
         LOG.debug(String.format("providerById (%s) %s", entityType, id));
 
         String queryUrl = String.format("%s/manage/api/internal/metadata/%s/%s", url, entityType.collectionName(), id);
-        return transformProvider(restTemplate.getForEntity(queryUrl, Map.class).getBody());
+        return transformProvider(restClient.get().uri(queryUrl).retrieve().body(Map.class));
     }
 
     @Override
@@ -114,7 +117,7 @@ public class RemoteManage implements Manage {
             return emptyList();
         }
         String queryUrl = String.format("%s/manage/api/internal/provisioning", url);
-        return transformProvider(restTemplate.postForObject(queryUrl, applicationIdentifiers, List.class));
+        return transformProvider(postForList(queryUrl, applicationIdentifiers));
     }
 
     @Override
@@ -140,7 +143,7 @@ public class RemoteManage implements Manage {
         List.of(EntityType.SAML20_SP, EntityType.OIDC10_RP).forEach(entityType -> {
             String manageUrl = String.format("%s/manage/api/internal/rawSearch/%s", url,
                     entityType.collectionName());
-            List<Map<String, Object>> providers = restTemplate.postForObject(manageUrl, body, List.class);
+            List<Map<String, Object>> providers = postForList(manageUrl, body);
             List<Map<String, Object>> transformedProviders = transformProvider(providers);
             results.addAll(transformedProviders);
         });
@@ -170,7 +173,7 @@ public class RemoteManage implements Manage {
         List.of(EntityType.SAML20_SP, EntityType.OIDC10_RP).forEach(entityType -> {
             String manageUrl = String.format("%s/manage/api/internal/rawSearch/%s", url,
                     entityType.collectionName());
-            List<Map<String, Object>> providers = restTemplate.postForObject(manageUrl, body, List.class);
+            List<Map<String, Object>> providers = postForList(manageUrl, body);
             List<Map<String, Object>> transformedProviders = transformProvider(providers);
             results.addAll(transformedProviders);
         });
@@ -197,9 +200,9 @@ public class RemoteManage implements Manage {
         requestedAttributes.add("allowedall");
         requestedAttributes.remove("arp");
 
-        List<Map<String, Object>> identityProviders = restTemplate.postForObject(
+        List<Map<String, Object>> identityProviders = postForList(
                 String.format("%s/manage/api/internal/search/%s", this.url, EntityType.SAML20_IDP.collectionName()),
-                baseQuery, List.class);
+                baseQuery);
         if (identityProviders != null) {
             LOG.debug(String.format("Got %d results for identityProvidersByInstitutionalGUID", identityProviders.size()));
         }
@@ -215,13 +218,13 @@ public class RemoteManage implements Manage {
                 "data.serviceProviderIds.name", Map.of("$in", serviceProviderEntityIds)
         );
         String policyUrl = String.format("%s/manage/api/internal/rawSearch/%s", url, EntityType.POLICY.collectionName());
-        return restTemplate.postForEntity(policyUrl, query, List.class).getBody();
+        return postForList(policyUrl, query);
     }
 
     @Override
     public Map<String, Object> updatePolicy(Map<String, Object> policy) {
         String policyUrl = String.format("%s/manage/api/internal/metadata", url);
-        ResponseEntity<Map<String, Object>> responseEntity = restTemplate.exchange(policyUrl, HttpMethod.PUT, new HttpEntity<>(policy), PARAMETERIZED_TYPE_REFERENCE);
+        ResponseEntity<Map<String, Object>> responseEntity = restClient.put().uri(policyUrl).body(policy).retrieve().toEntity(PARAMETERIZED_TYPE_REFERENCE);
         return checkNoChangeResponse(responseEntity, policy);
     }
 
@@ -237,7 +240,7 @@ public class RemoteManage implements Manage {
     private List<Map<String, Object>> getRemoteMetaData(String type) {
         Map<String, Object> baseQuery = getBaseQuery();
         String url = String.format("%s/manage/api/internal/search/%s", this.url, type);
-        return transformProvider(restTemplate.postForObject(url, baseQuery, List.class));
+        return transformProvider(postForList(url, baseQuery));
     }
 
     private Map<String, Object> getBaseQuery() {

@@ -3,18 +3,14 @@ package invite.menu;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.client.support.BasicAuthenticationInterceptor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +26,7 @@ public class AccessMenuClient {
     private static final Log LOG = LogFactory.getLog(AccessMenuClient.class);
 
     private final String uri;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
 
     public AccessMenuClient(@Value("${access.menu-uri}") String uri,
                             @Value("${access.username}") String userName,
@@ -39,8 +35,10 @@ public class AccessMenuClient {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(2_000);
         requestFactory.setReadTimeout(5_000);
-        this.restTemplate = new RestTemplate(requestFactory);
-        this.restTemplate.getInterceptors().add(new BasicAuthenticationInterceptor(userName, password));
+        this.restClient = RestClient.builder()
+                .requestFactory(requestFactory)
+                .requestInterceptor(new BasicAuthenticationInterceptor(userName, password))
+                .build();
     }
 
     /**
@@ -60,12 +58,13 @@ public class AccessMenuClient {
             builder.queryParam("organization_guid", "{organizationGuid}");
             uriVariables.put("organizationGuid", organizationGuid);
         }
-        HttpHeaders headers = new HttpHeaders();
-        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
         try {
             //No retries, a menu is not worth waiting for
-            return restTemplate.exchange(builder.build(false).toUriString(), HttpMethod.GET, new HttpEntity<>(headers), Map.class,
-                    uriVariables).getBody();
+            return restClient.get()
+                    .uri(builder.build(false).toUriString(), uriVariables)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .retrieve()
+                    .body(Map.class);
         } catch (RuntimeException e) {
             LOG.warn(String.format("Could not fetch the Access menu for %s: %s", sub, e.getMessage()));
             return fallback();

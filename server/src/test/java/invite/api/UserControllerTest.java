@@ -1150,7 +1150,7 @@ class UserControllerTest extends AbstractTest {
                 .get(path)
                 .then()
                 .statusCode(302)
-                .header("Location", "http://localhost:" + this.port + "/oauth2/authorization/oidcng");
+                .header("Location", "/oauth2/authorization/oidcng");
         verify(0, anyRequestedFor(urlPathEqualTo("/graph/users")));
 
         //After the login the user is redirected to the callback again
@@ -1220,7 +1220,7 @@ class UserControllerTest extends AbstractTest {
                 .contentType(ContentType.JSON)
                 .get("/api/v1/users/login")
                 .header("Location");
-        assertEquals("http://localhost:" + port + "/oauth2/authorization/oidcng", location);
+        assertEquals("/oauth2/authorization/oidcng", location);
     }
 
     @Test
@@ -1241,7 +1241,7 @@ class UserControllerTest extends AbstractTest {
                 .contentType(ContentType.JSON)
                 .get("/api/v1/users/login")
                 .header("Location");
-        assertEquals("http://localhost:" + port + "/oauth2/authorization/oidcng", location);
+        assertEquals("/oauth2/authorization/oidcng", location);
     }
 
     @Test

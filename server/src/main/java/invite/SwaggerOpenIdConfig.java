@@ -9,7 +9,6 @@ import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.filter.ForwardedHeaderFilter;
 
 import static invite.security.SecurityConfig.API_KEY_HEADER;
 import static invite.security.SecurityConfig.API_TOKEN_HEADER;
@@ -72,10 +71,5 @@ public class SwaggerOpenIdConfig {
                 .addSecurityItem(new SecurityRequirement().addList(API_HEADER_SCHEME_NAME))
                 .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTHENTICATION_SCHEME_NAME));
         return openAPI;
-    }
-
-    @Bean
-    ForwardedHeaderFilter forwardedHeaderFilter() {
-        return new ForwardedHeaderFilter();
     }
 }

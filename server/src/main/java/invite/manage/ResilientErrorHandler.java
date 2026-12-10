@@ -2,31 +2,23 @@ package invite.manage;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatusCode;
+import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.web.client.ResponseErrorHandler;
+import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
-import java.net.URI;
 import java.util.Map;
 
-public class ResilientErrorHandler implements ResponseErrorHandler {
+public class ResilientErrorHandler implements RestClient.ResponseSpec.ErrorHandler {
 
     private static final Log LOG = LogFactory.getLog(ResilientErrorHandler.class);
 
     @Override
-    public boolean hasError(ClientHttpResponse response) throws IOException {
-        HttpStatusCode statusCode = response.getStatusCode();
-        return statusCode.isError();
-    }
-
-    @Override
-    public void handleError(URI url, HttpMethod method, ClientHttpResponse response) throws IOException {
+    public void handle(HttpRequest request, ClientHttpResponse response) throws IOException {
         //ignore
         LOG.warn(String.format("Error from Manage: %s, %s, %s, %s",
-                url,
-                method,
+                request.getURI(),
+                request.getMethod(),
                 response.getStatusText(),
                 new String(response.getBody().readAllBytes())));
     }

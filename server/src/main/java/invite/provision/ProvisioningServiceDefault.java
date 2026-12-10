@@ -48,9 +48,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.client.HttpStatusCodeException;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.net.URI;
 import java.time.Duration;
@@ -88,7 +87,7 @@ public class ProvisioningServiceDefault implements ProvisioningService {
     private final ParameterizedTypeReference<String> stringParameterizedTypeReference = new ParameterizedTypeReference<>() {
     };
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestClient restClient;
 
     private final UserRoleRepository userRoleRepository;
     private final RemoteProvisionedUserRepository remoteProvisionedUserRepository;
@@ -122,10 +121,9 @@ public class ProvisioningServiceDefault implements ProvisioningService {
         this.eduID = eduID;
         this.graphClient = new GraphClient(serverBaseURL, eduidIdpSchacHomeOrganization, keyStore, objectMapper);
         this.evaClient = new EvaClient(keyStore, remoteProvisionedUserRepository);
-        // Using JdkClientHttpRequestFactory (available in Spring 6.1+)
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
         requestFactory.setReadTimeout(Duration.ofMinutes(1));
-        restTemplate.setRequestFactory(requestFactory);
+        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
     }
 
     @Override
@@ -607,7 +605,14 @@ public class ProvisioningServiceDefault implements ProvisioningService {
                     requestEntity.getUrl(),
                     requestEntity.getBody(),
                     provisioning.getEntityId()));
-            ResponseEntity<T> responseEntity = restTemplate.exchange(requestEntity, typeReference);
+            RestClient.RequestBodySpec requestSpec = restClient
+                    .method(requestEntity.getMethod())
+                    .uri(requestEntity.getUrl())
+                    .headers(headers -> headers.putAll(requestEntity.getHeaders()));
+            if (requestEntity.getBody() != null) {
+                requestSpec.body(requestEntity.getBody());
+            }
+            ResponseEntity<T> responseEntity = requestSpec.retrieve().toEntity(typeReference);
             T body = responseEntity.getBody();
             HttpStatusCode statusCode = responseEntity.getStatusCode();
             LOG.info(String.format("Received response with status %s and body %s for Provisioning request to provisioning-entityId %s",
@@ -616,7 +621,7 @@ public class ProvisioningServiceDefault implements ProvisioningService {
                     provisioning.getEntityId()));
 
             return body;
-        } catch (HttpStatusCodeException e) {
+        } catch (RestClientResponseException e) {
             // RFC 7644 §3.6: a previously deleted resource MUST yield 404. Treat DELETE + 404 as
             // success so local remote_provisioned_* rows are cleaned up and role/user deletes
             // do not retry the same SCIM DELETE forever.
