@@ -7,50 +7,37 @@ The SURF version is used as example, replace it with your own repository to appl
 git clone git@github.com:OpenConext/OpenConext-invite-custom-surf.git app-customizations
 ```
 
-The `app-customizations` folder contains the `client`, `welcome` and `server` overrides. To apply them, symlink the folders as described below.
-Run the commands from the repository root. The symlink targets are relative to the location of the link itself (not the current directory), hence the `../` segments.
-Restart the dev server / application after creating or removing a symlink.
-
-## client
-
-Expects `app-customizations/client/index.js` exporting `appCustomization` and / or `enOverride`, `nlOverride`, `ptOverride`.
-`appCustomization` slots (React nodes, e.g. an SVG import used as `<Logo />`): `appLogo` (sidebar brand logo) and `footerLogo`. Omitted slots keep the default, `null` removes the slot. Only the keys that differ from the defaults in `client/src/locale` are needed.
+The `app-customizations` folder contains the `client`, `welcome` and `server` overrides. To apply them, run [`link-customizations.sh`](link-customizations.sh) from the repository root:
 
 ```shell
-ln -sfn ../../../app-customizations/client client/src/appCustomizations/myCustomizations
+./link-customizations.sh
 ```
 
-Removing symlink
+To remove them, run [`unlink-customizations.sh`](unlink-customizations.sh):
 
 ```shell
-unlink client/src/appCustomizations/myCustomizations
+./unlink-customizations.sh
 ```
 
-## welcome
+Restart the dev server / application after linking or unlinking.
 
-Expects `app-customizations/welcome/index.js` exporting `appCustomization` and / or `enOverride`, `nlOverride`. `appCustomization` slot: `footerLogo`, same semantics as in `client`. Only the keys that differ from the defaults in `welcome/src/locale` are needed.
+# Current customizations
 
-```shell
-ln -sfn ../../../app-customizations/welcome welcome/src/appCustomizations/myCustomizations
-```
+## Client GUI
 
-Removing symlink
+Entry point: [`client/src/appCustomizations/myCustomizations/index.js`](client/src/appCustomizations/myCustomizations/index.js) (symlink to: [`app-customizations/client/index.js`](app-customizations/client/index.js))
 
-```shell
-unlink welcome/src/appCustomizations/myCustomizations
-```
+- `appCustomization` slots: `appLogo` (sidebar brand logo) and `footerLogo`, as React nodes (e.g. an SVG used as `<Logo />`). Omitted slots (`undefined`) keep the default, `null` removes the slot.
+- Translation overrides: `enOverride`, `nlOverride`, `ptOverride`. Only keys that differ from the defaults in [`en.js`](client/src/locale/en.js), [`nl.js`](client/src/locale/nl.js) and [`pt.js`](client/src/locale/pt.js) are needed.
 
-## server
+## Welcome GUI
 
-Email templates: any file in `app-customizations/server/templates` takes precedence over the default in `server/src/main/resources/templates`.
-Files that are not present fall back to the default, except `subjects.json` which is replaced as a whole.
+Entry point: [`welcome/src/appCustomizations/myCustomizations/index.js`](welcome/src/appCustomizations/myCustomizations/index.js) (symlink to: [`app-customizations/welcome/index.js`](app-customizations/welcome/index.js))
 
-```shell
-ln -sfn ../../../../app-customizations/server server/src/main/resources/myCustomizations
-```
+- `appCustomization` slot: `footerLogo`, same semantics as in the client.
+- Translation overrides: `enOverride`, `nlOverride`. Only keys that differ from the defaults in [`en.js`](welcome/src/locale/en.js) and [`nl.js`](welcome/src/locale/nl.js) are needed.
 
-Removing symlink
+## Server
 
-```shell
-unlink server/src/main/resources/myCustomizations
-```
+- Email templates: files in [`server/src/main/resources/myCustomizations/templates`](server/src/main/resources/myCustomizations/templates/README.md) (symlink to [`app-customizations/server/templates`](app-customizations/server/templates/README.md)) take precedence over `server/src/main/resources/templates`. Missing files fall back to the default.
+- [`subjects.json`](server/src/main/resources/templates/subjects.json) is the exception: it is replaced as a whole.
