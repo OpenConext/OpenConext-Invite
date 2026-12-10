@@ -27,6 +27,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Clone app customizations repository
+        run: |
+          git clone --branch main \
+            https://github.com/OpenConext/OpenConext-invite-custom-surf.git \
+            app-customizations
+
+      - name: Create app customization symlinks
+        run: |
+          ln -s ../../../app-customizations/client client/src/appCustomizations/myCustomizations
+          ln -s ../../../app-customizations/welcome welcome/src/appCustomizations/myCustomizations
+          ln -s ../../../../app-customizations/server server/src/main/resources/myCustomizations
+
       - uses: actions/setup-java@v6
         with:
           java-version: 21
