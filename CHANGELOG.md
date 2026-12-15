@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 2.0.0 (unreleased)
+
+- Integration with OpenConext Access: Invite and Access share the main menu, organization selection and user menu, and
+  the new Access landing page explains the integration
+- Invite client and welcome application migrated to the new curve-react Design System
+- Dark / light mode switcher
+- Institution admins, role creators and invitation form restyled and aligned with Access
+- Invitation mails aligned with the Access mails
+- New internal endpoints for the Access and eduID dashboard integrations
+- Migrated to Spring Boot 4.2.0 and resolved deprecations
+- Dependency updates (DOMPurify, cross-spawn, minimatch, react-router)
+
+## 1.2.6
+
+- [Institutional eduID no longer overwrites the internalPlaceholderIdentifier as SCIM externalId](https://github.com/OpenConext/OpenConext-Invite/issues/891)
+
 ## 1.2.5
 
 - Bugfix for the user profile page crashing with "Cannot read properties of undefined (reading 'logo')" when viewing
@@ -12,7 +28,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - [Fetching all roles for super-user times out](https://github.com/OpenConext/OpenConext-Invite/issues/626)
 - [Auto PDP versie 0.1](https://github.com/OpenConext/OpenConext-Invite/issues/626)
 - [Extend SCIM user messages with enterprise extension and schacHome organisation](https://github.com/OpenConext/OpenConext-Invite/issues/873)
-- [Institutional eduID no longer overwrites the internalPlaceholderIdentifier as SCIM externalId](https://github.com/OpenConext/OpenConext-Invite/issues/891)
 
 ## 1.2.4
 
