@@ -181,6 +181,9 @@ public class InternalInviteController implements ApplicationResource, Invitation
             List<Role> rolesByApplication = roleRepository.findByApplicationUsagesApplicationManageIdIn(manageIdentifiers);
             roles.addAll(rolesByApplication);
         }
+        //A role can be found more than once: by the user role and by the organization or application
+        Set<Long> seen = new HashSet<>();
+        roles.removeIf(role -> !seen.add(role.getId()));
         manage.addManageMetaData(roles);
         return ResponseEntity.ok(roles);
     }

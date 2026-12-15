@@ -7,6 +7,7 @@ import {ThemeToggle} from "../components/ThemeToggle";
 import {useAppStore} from "../stores/AppStore";
 import {consumeExplicitLogout, login} from "../utils/Login";
 import accessLogo from "../icons/logo2.svg?url";
+import AccessLogoSvg from "../icons/logo2.svg";
 import surfInviteLogo from "../icons/landing/access-landing/surf-invite.svg?url";
 import arrow from "../icons/landing/access-landing/arrow.svg?url";
 
@@ -26,7 +27,7 @@ export const AccessLanding = () => {
         <div className="access-landing">
             <header className="access-landing-header">
                 <div className="access-landing-content">
-                    <img className="access-logo" src={accessLogo} alt="SURF Access"/>
+                    <AccessLogoSvg className="access-logo" role="img" aria-label="SURF Access"/>
                     <div className="header-actions">
                         <LanguageSwitcher/>
                         <ThemeToggle/>
@@ -48,7 +49,7 @@ export const AccessLanding = () => {
                         <div className="block left"/>
                         <div className="block bottom"/>
                         <div className="card access">
-                            <img src={accessLogo} alt=""/>
+                            <AccessLogoSvg/>
                         </div>
                         <img className="arrow" src={arrow} alt=""/>
                         <div className="card invite-card">
