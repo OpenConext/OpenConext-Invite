@@ -4,7 +4,7 @@
 .mod-invitation-form {
 
     &.inviter {
-        background-color: var(--muted);
+        background-color: var(--bg-section);
     }
 
     .invitation-form {
@@ -130,8 +130,8 @@
             margin-top: 25px;
             padding: 25px 155px 25px 25px;
             border-radius: 0.175rem;
-            border: 1px solid var(--muted-foreground);
-            background-color: var(--card, white);
+            border: 1px solid var(--fg-subtle);
+            background-color: var(--bg-raised, white);
 
             @media (max-width: vars.$medium) {
                 padding: 25px;
@@ -141,8 +141,8 @@
         .card-containers {
             padding: 25px;
             border-radius: 0.175rem;
-            border: 1px solid var(--muted-foreground);
-            background-color: var(--card, white);
+            border: 1px solid var(--fg-subtle);
+            background-color: var(--bg-raised, white);
 
             span.label {
                 font-weight: 600;

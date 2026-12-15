@@ -1,6 +1,6 @@
 footer.public-footer {
     margin-top: auto;
-    background-color: var(--muted);
+    background-color: var(--bg-section);
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -9,13 +9,13 @@ footer.public-footer {
     min-height: 64px;
 
     a.terms {
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
         font-size: 14px;
         line-height: 20px;
         text-decoration: none;
 
         &:hover {
-            color: var(--foreground);
+            color: var(--fg);
         }
     }
 

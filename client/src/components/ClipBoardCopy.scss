@@ -11,10 +11,10 @@ section.copy-to-clipboard {
         margin: 0;
         width: 18px;
         height: auto;
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
 
         &:hover {
-            color: var(--foreground);
+            color: var(--fg);
         }
 
         transition: color .4s ease;
@@ -28,7 +28,7 @@ section.copy-to-clipboard {
 
 div.copied {
     position: absolute;
-    background-color: var(--muted-foreground);
+    background-color: var(--fg-subtle);
     opacity: 1;
     border-radius: 6px;
     max-width: 280px;

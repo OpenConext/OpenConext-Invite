@@ -8,7 +8,7 @@
         gap: 8px;
         font-weight: 500;
         text-decoration: none;
-        color: var(--primary-strong);
+        color: var(--theme-fg-primary);
         margin-bottom: 16px;
     }
 
@@ -19,12 +19,12 @@
         column-gap: 24px;
 
         button.delete-role {
-            color: var(--destructive);
+            color: var(--fg-danger);
             gap: 8px;
 
             &:hover {
-                color: var(--destructive);
-                background-color: var(--danger-subtle);
+                color: var(--fg-danger);
+                background-color: var(--bg-danger-subtle);
             }
         }
     }
@@ -130,7 +130,7 @@
 
         p.warning {
             margin-top: 14px;
-            color: var(--warning);
+            color: var(--bg-warning);
         }
 
         .role-auditable {

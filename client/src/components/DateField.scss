@@ -9,19 +9,19 @@
         display: inline-block;
         margin: 12px 0 6px 0;
         min-width: 0;
-        color: var(--foreground, black);
+        color: var(--fg, black);
         position: relative;
         font-weight: 600;
     }
 
     span.tool-tip-section {
         font-size: 14px;
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
         cursor: pointer;
         padding: 0 4px;
 
         &:hover {
-            color: var(--primary);
+            color: var(--theme-fg-primary);
         }
     }
 
@@ -39,7 +39,7 @@
             position: absolute;
             right: 12px;
             top: 12px;
-            color: var(--primary-strong);
+            color: var(--theme-fg-primary);
             cursor: pointer;
             width: 20px;
             height: auto;
@@ -57,7 +57,7 @@
             display: block;
             width: 100%;
             border-radius: 6px;
-            border: 1px solid var(--input);
+            border: 1px solid var(--border-field);
             line-height: 33px;
             padding: 16px;
             font-size: 14px;
@@ -67,12 +67,12 @@
             &:focus {
                 outline: none;
                 box-shadow: none;
-                border-color: var(--foreground);
+                border-color: var(--fg);
             }
 
             &[disabled] {
                 cursor: not-allowed;
-                background-color: var(--muted);
+                background-color: var(--bg-section);
             }
         }
 
@@ -124,7 +124,7 @@
 
                 &:focus {
                     outline: none;
-                    border: 1px solid var(--foreground);
+                    border: 1px solid var(--fg);
                 }
             }
         }

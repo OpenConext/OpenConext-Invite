@@ -1,7 +1,7 @@
 @use "../styles/mixins";
 
 .mod-cron-container {
-    background-color: var(--card, white);
+    background-color: var(--bg-raised, white);
 
     .mod-cron {
         @include mixins.page;
@@ -18,7 +18,7 @@
         }
 
         .cron-results ._2IvMF {
-            background: var(--card, white);
+            background: var(--bg-raised, white);
         }
     }
 }

@@ -1,7 +1,7 @@
 @use "../styles/mixins";
 
 .mod-performance-seed-container {
-    background-color: var(--card, white);
+    background-color: var(--bg-raised, white);
 
     .mod-performance-seed {
         @include mixins.page;

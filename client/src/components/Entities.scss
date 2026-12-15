@@ -11,7 +11,7 @@
         width: 26px;
         height: auto;
         cursor: pointer;
-        color: var(--primary);
+        color: var(--theme-fg-primary);
     }
 
     div.chip-container {
@@ -96,7 +96,7 @@
         div.filter-select__control {
             min-height: $control-height;
             min-width: 240px;
-            border-color: var(--input);
+            border-color: var(--border-field);
         }
 
         .search {
@@ -146,19 +146,19 @@
 
         // Design system: page numbers use the foreground colour without underline.
         a {
-            color: var(--foreground);
+            color: var(--fg);
             text-decoration: none;
         }
     }
 
     table {
         width: 100%;
-        background-color: var(--card, white);
+        background-color: var(--bg-raised, white);
         table-layout: fixed;
 
         thead {
             th {
-                background-color: var(--muted, #e5e5e5);
+                background-color: var(--bg-section, #e5e5e5);
                 height: 40px;
                 font-size: var(--text-xs-font-size, 14px);
                 font-weight: 400;
@@ -248,14 +248,14 @@
                     margin: auto 0;
 
                     svg {
-                        color: var(--muted-foreground);
+                        color: var(--fg-subtle);
                         cursor: pointer;
                         margin: 0 5px;
                         width: 20px;
                         height: auto;
 
                         &:hover {
-                            color: var(--foreground, black);
+                            color: var(--fg, black);
                         }
                     }
                 }
@@ -329,21 +329,21 @@
                     svg {
                         width: 40px;
                         height: auto;
-                        color: var(--muted-foreground);
+                        color: var(--fg-subtle);
                         border-radius: 6px;
 
                         &.impersonate {
                             width: 26px;
                             height: auto;
                             cursor: pointer;
-                            color: var(--primary);
+                            color: var(--theme-fg-primary);
                         }
                     }
                 }
 
                 svg.bin-svg {
                     &:hover {
-                        color: var(--destructive);
+                        color: var(--fg-danger);
                     }
                 }
             }
@@ -355,7 +355,7 @@
         flex-direction: column;
 
         span.email {
-            color: var(--muted-foreground);
+            color: var(--fg-subtle);
             word-break: keep-all;
         }
     }

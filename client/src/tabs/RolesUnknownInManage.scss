@@ -1,7 +1,7 @@
 @use "../styles/vars.scss";
 
 div.mod-unknown-roles {
-    background: var(--card, white);
+    background: var(--bg-raised, white);
 
     table.unknown-roles {
 
@@ -38,7 +38,7 @@ div.mod-unknown-roles {
             }
 
             .unknown-in-manage {
-                color: var(--destructive);
+                color: var(--fg-danger);
                 font-weight: 600;
 
                 svg {

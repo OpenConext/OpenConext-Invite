@@ -26,34 +26,34 @@ $width: 70px;
     &.one-third:before {
         @include colored-borders;
         border: solid 5px transparent;
-        border-top-color: var(--primary);
+        border-top-color: var(--theme-fg-primary);
         z-index: 2;
     }
 
     &.one-third:after {
         @include colored-borders;
-        border-top-color: var(--primary);
+        border-top-color: var(--theme-fg-primary);
         transform: rotate(78deg);
     }
 
     &.two-third:before {
         @include colored-borders;
         border: solid 5px transparent;
-        border-top-color: var(--primary);
+        border-top-color: var(--theme-fg-primary);
         z-index: 2;
     }
 
     &.two-third:after {
         @include colored-borders;
-        border-top-color: var(--primary);
-        border-right-color: var(--primary);
+        border-top-color: var(--theme-fg-primary);
+        border-right-color: var(--theme-fg-primary);
         transform: rotate(102deg);
     }
 
     &.two-quarters:before {
         @include colored-borders;
-        border-top-color: var(--primary);
-        border-right-color: var(--primary);
+        border-top-color: var(--theme-fg-primary);
+        border-right-color: var(--theme-fg-primary);
     }
 
     span {
@@ -62,7 +62,7 @@ $width: 70px;
     }
 
     &.full {
-        border: solid 5px var(--primary);
+        border: solid 5px var(--theme-fg-primary);
         border-radius: 50%;
 
         span {

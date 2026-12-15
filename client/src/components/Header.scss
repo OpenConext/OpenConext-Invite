@@ -1,5 +1,5 @@
 .header-container {
-    background-color: var(--muted);
+    background-color: var(--bg-section);
     border-bottom: 1px solid var(--border);
 
     .header-inner {
@@ -17,7 +17,7 @@
         }
 
         a.support-link {
-            color: var(--foreground);
+            color: var(--fg);
             font-weight: 500;
             text-decoration: none;
             padding: 6px 16px;

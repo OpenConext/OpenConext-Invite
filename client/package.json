@@ -11,10 +11,11 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@phosphor-icons/react": "^2.1.10",
-    "@surfnet/curve-react": "^0.9.0",
-    "@vitejs/plugin-react": "^6.0.5",
-    "dompurify": "^3.5.0",
+    "@surfnet/curve-react": "^6.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "dompurify": "^3.5.1",
     "html2canvas-pro": "^2.5.2",
     "i18n-js": "^4.5.1",
     "isomorphic-dompurify": "^4.6.0",

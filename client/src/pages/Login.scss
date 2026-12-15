@@ -7,10 +7,10 @@
     display: flex;
     flex-direction: column;
     flex-grow: 2;
-    background-color: var(--muted);
+    background-color: var(--bg-section);
 
     .mod-login-container {
-        background-color: var(--card, white);
+        background-color: var(--bg-raised, white);
 
         @media (max-width: vars.$medium) {
             padding: 0 15px;
@@ -21,7 +21,7 @@
         }
 
         &.bottom {
-            background-color: var(--muted);
+            background-color: var(--bg-section);
         }
 
         .mod-login {
@@ -48,7 +48,7 @@
             }
 
             &.info {
-                background-color: var(--card, white);
+                background-color: var(--bg-raised, white);
                 border-radius: 16px;
                 padding: 25px 40px;
                 margin: 30px auto 0;

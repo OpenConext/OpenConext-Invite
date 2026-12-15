@@ -86,13 +86,13 @@ div.mod-tokens {
             display: flex;
             align-items: center;
             white-space: nowrap;
-            color: var(--info);
+            color: var(--fg-info);
             text-decoration: underline;
             margin-right: 60px;
 
             svg {
                 margin: 0 20px -2px 5px;
-                fill: var(--info);;
+                fill: var(--fg-info);;
                 height: 22px;
             }
         }

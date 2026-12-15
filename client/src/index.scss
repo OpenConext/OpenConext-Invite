@@ -60,7 +60,7 @@ h1.large {
 
         .radio-item-description {
             display: block;
-            color: var(--muted-foreground);
+            color: var(--fg-subtle);
         }
     }
 }
@@ -71,7 +71,7 @@ h1.large {
     border-bottom: 1px solid var(--border);
 
     a {
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
         text-decoration: none;
         font-weight: 400;
         font-size: 18px;
@@ -80,13 +80,13 @@ h1.large {
 
         &.active {
             font-weight: 600;
-            color: var(--foreground, black);
-            border-bottom: 3px solid var(--primary);
+            color: var(--fg, black);
+            border-bottom: 3px solid var(--theme-fg-primary);
         }
 
         &.disabled {
             cursor: not-allowed;
-            color: var(--muted-foreground);
+            color: var(--fg-subtle);
         }
     }
 }

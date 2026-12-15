@@ -1,6 +1,6 @@
 .mod-role {
     .urn-container {
-        background-color: var(--muted);
+        background-color: var(--bg-section);
         border-radius: 8px;
         padding: 0 4px;
         max-width: 100px;
@@ -26,7 +26,7 @@
             }
 
             &.unknown-in-manage {
-                color: var(--destructive);
+                color: var(--fg-danger);
                 font-weight: 600;
             }
         }

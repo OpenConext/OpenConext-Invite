@@ -9,11 +9,11 @@
 }
 
 ::placeholder {
-    color: #767676;//var(--muted-foreground);
+    color: #767676;//var(--fg-subtle);
 }
 
 svg.alert-triangle {
-    fill: var(--warning-subtle-foreground);
+    fill: var(--fg-on-warning-subtle);
 
     display: inline-block;
     vertical-align: middle;
@@ -21,7 +21,7 @@ svg.alert-triangle {
 }
 
 sup.required {
-    color: var(--destructive, #dc2626);
+    color: var(--fg-danger, #dc2626);
     margin-left: 2px;
 
     &.left-outline {
@@ -31,12 +31,12 @@ sup.required {
 
 a {
     text-decoration: underline;
-    color: var(--primary-strong);
+    color: var(--theme-fg-primary);
 }
 
 span.field-tip {
     margin-top: 5px;
-    color: var(--muted-foreground);
+    color: var(--fg-subtle);
 }
 
 [data-slot="field"] {
@@ -136,10 +136,10 @@ h1, h2, h3, [data-slot="card-title"] {
 [data-slot="select-trigger"],
 [data-slot="input-group"] {
     box-shadow: none;
-    background-color: var(--background);
+    background-color: var(--bg-base);
     // The default ring is green, which elsewhere signals action/success. A dark ring keeps
     // the focus state visible (>= 3:1) for keyboard users.
-    --ring: var(--foreground);
+    --border-focus: var(--fg);
 }
 
 // curve-react >= 0.8 emits the plain input styles after the input-group control reset, so the
@@ -159,14 +159,14 @@ h1, h2, h3, [data-slot="card-title"] {
 [data-slot="select-trigger"]:disabled {
     // Design system: a disabled control is the regular control at 50% opacity
     opacity: 0.5;
-    background-color: var(--background);
-    color: var(--foreground);
-    border-color: var(--input);
+    background-color: var(--bg-base);
+    color: var(--fg);
+    border-color: var(--border-field);
 }
 
 // Outline badges ("white" status) must not be see-through against the muted page background.
 [data-slot="badge"].border-border {
-    background-color: var(--background);
+    background-color: var(--bg-base);
 }
 
 // curve-react's preflight resets headings to the inherited size, so the page and section headings are sized here.

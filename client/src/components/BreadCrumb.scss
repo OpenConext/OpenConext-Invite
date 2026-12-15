@@ -1,9 +1,9 @@
 nav[aria-label="breadcrumbs"] {
     [data-slot="breadcrumb-page"] {
-        color: var(--foreground, #0a0a0a);
+        color: var(--fg, #0a0a0a);
     }
     a {
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
         text-decoration: none;
     }
 }

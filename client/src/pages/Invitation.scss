@@ -16,7 +16,7 @@
         max-width: 693px;
         min-height: 500px;
         padding: 40px;
-        background-color: var(--card, white);
+        background-color: var(--bg-raised, white);
         border-radius: 12px;
         box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
 
@@ -62,7 +62,7 @@
                 p {
                     font-size: 16px;
                     line-height: 24px;
-                    color: var(--muted-foreground);
+                    color: var(--fg-subtle);
                 }
             }
 
@@ -76,7 +76,7 @@
                 p.muted {
                     font-size: 16px;
                     line-height: 24px;
-                    color: var(--muted-foreground);
+                    color: var(--fg-subtle);
                 }
 
                 p {
@@ -94,7 +94,7 @@
             p.hint {
                 font-size: 14px;
                 line-height: 20px;
-                color: var(--muted-foreground);
+                color: var(--fg-subtle);
             }
         }
 
@@ -132,7 +132,7 @@
                     .email {
                         font-size: 14px;
                         line-height: 20px;
-                        color: var(--muted-foreground);
+                        color: var(--fg-subtle);
                     }
                 }
             }

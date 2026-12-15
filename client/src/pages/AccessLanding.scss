@@ -16,15 +16,15 @@
 .access-landing {
     display: flex;
     flex-direction: column;
-    color: var(--foreground);
+    color: var(--fg);
 
     h1, h2, h3, p {
         margin: 0;
-        color: var(--foreground);
+        color: var(--fg);
     }
 
     .access-landing-header {
-        background-color: var(--card);
+        background-color: var(--bg-raised);
         border-bottom: 1px solid var(--border);
 
         .access-landing-content {
@@ -54,7 +54,7 @@
     }
 
     .access-landing-hero {
-        background-color: var(--accent);
+        background-color: var(--bg-hover);
         overflow: hidden;
 
         .access-landing-content {
@@ -176,7 +176,7 @@
             filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.08));
 
             :root.dark & {
-                background-color: var(--card);
+                background-color: var(--bg-raised);
             }
 
             &.access {
@@ -272,7 +272,7 @@
             }
 
             p {
-                color: var(--muted-foreground);
+                color: var(--fg-subtle);
                 font-size: 20px;
                 line-height: 28px;
             }

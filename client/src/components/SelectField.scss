@@ -9,7 +9,7 @@
         display: inline-block;
         margin: 12px 0 6px 0;
         min-width: 0;
-        color: var(--foreground, black);
+        color: var(--fg, black);
         position: relative;
         --tw-font-weight: var(--font-weight-medium);
         font-weight: var(--font-weight-medium);
@@ -29,7 +29,7 @@
         .optional {
             margin-left: 4px;
             font-weight: 400;
-            color: var(--muted-foreground);
+            color: var(--fg-subtle);
         }
 
     }
@@ -44,7 +44,7 @@
 
         border: 1px solid var(--border);
         border-radius: $br;
-        background-color: var(--background);
+        background-color: var(--bg-base);
         min-height: $control-height;
 
         &.creatable {
@@ -62,7 +62,7 @@
 
         // Same focus look as regular inputs: a 1px foreground border, drawn on the outer wrapper
         &:focus-within {
-            border-color: var(--foreground);
+            border-color: var(--fg);
         }
 
         .select-inner__control--is-focused {
@@ -81,19 +81,19 @@
             }
 
             .select-inner__single-value--is-disabled {
-                color: var(--foreground);
+                color: var(--fg);
             }
         }
 
         &[disabled] {
-            background-color: var(--muted);
+            background-color: var(--bg-section);
             cursor: not-allowed;
         }
 
     }
 
     .select-inner__single-value--is-disabled {
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
     }
 
     .select-inner--is-disabled {
@@ -125,13 +125,13 @@
         }
 
         .option-description {
-            color: var(--muted-foreground);
+            color: var(--fg-subtle);
         }
     }
 
     p.select-info {
         margin-top: 8px;
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
 
         a {
             color: inherit;

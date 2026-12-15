@@ -104,7 +104,7 @@ div.mod-roles {
                 gap: 6px;
 
                 .more {
-                    color: var(--muted-foreground);
+                    color: var(--fg-subtle);
                 }
             }
 
@@ -112,7 +112,7 @@ div.mod-roles {
                 display: inline-flex;
                 align-items: center;
                 gap: 6px;
-                color: var(--destructive);
+                color: var(--fg-danger);
                 font-weight: 600;
 
                 svg {

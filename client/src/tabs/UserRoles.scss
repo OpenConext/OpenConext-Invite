@@ -71,7 +71,7 @@
                     }
 
                     div.alarm-bell {
-                        background-color: var(--warning-subtle);
+                        background-color: var(--bg-warning-subtle);
                         padding: 6px 0;
                         border-radius: 50%;
                         display: flex;
@@ -80,10 +80,10 @@
                     svg {
                         margin: auto;
                         width: 22px;
-                        fill: var(--warning-subtle);
+                        fill: var(--bg-warning-subtle);
 
                         path {
-                            stroke: var(--warning);
+                            stroke: var(--bg-warning);
                             stroke-width: 2;
                         }
                     }

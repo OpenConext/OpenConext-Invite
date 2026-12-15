@@ -9,7 +9,7 @@ div.creatable-field {
         display: inline-block;
         margin: 12px 0 6px 0;
         min-width: 0;
-        color: var(--foreground, black);
+        color: var(--fg, black);
         position: relative;
         font-weight: 600;
     }
@@ -18,17 +18,17 @@ div.creatable-field {
         display: flex;
         flex-wrap: wrap;
         width: 100%;
-        border: 1px solid var(--muted-foreground);
+        border: 1px solid var(--fg-subtle);
         border-radius: vars.$br;
         font-size: 16px;
 
         &:focus-within {
-            border: 2px solid var(--foreground);
+            border: 2px solid var(--fg);
         }
 
         &.error {
-            background-color: var(--danger-subtle);
-            border: 1px solid var(--destructive);
+            background-color: var(--bg-danger-subtle);
+            border: 1px solid var(--border-danger);
         }
 
         &.disabled {
@@ -60,7 +60,7 @@ div.creatable-field {
         margin: 5px;
         display: inline-block;
         position: relative;
-        background-color: var(--muted);
+        background-color: var(--bg-section);
         padding: 4px 26px 4px 10px;
         max-height: 32px;
 
@@ -73,14 +73,14 @@ div.creatable-field {
                 padding: 8px 14px;
                 cursor: pointer;
                 font-size: 14px;
-                color: var(--muted-foreground);;
+                color: var(--fg-subtle);;
                 position: absolute;
                 right: -8px;
                 top: -2px;
 
                 &.disabled {
                     cursor: not-allowed;
-                    color: var(--success);;
+                    color: var(--fg-success);;
                 }
             }
         }

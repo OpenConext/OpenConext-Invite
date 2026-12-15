@@ -3,12 +3,12 @@
 .card-container {
 
     &.inviter-selected [data-slot="card"] {
-        border-color: var(--success);
-        background-color: var(--success-subtle);
+        border-color: var(--bg-success);
+        background-color: var(--bg-success-subtle);
     }
 
     &.inviter [data-slot="card"] {
-        background-color: var(--muted);
+        background-color: var(--bg-section);
     }
 
     &.pointer [data-slot="card"] {
@@ -26,16 +26,16 @@
 
         @keyframes glow {
             0% {
-                box-shadow: 1px 0.13rem 0.13rem 0 var(--warning);
-                border: 0.0625rem solid var(--warning);
+                box-shadow: 1px 0.13rem 0.13rem 0 var(--bg-warning);
+                border: 0.0625rem solid var(--bg-warning);
             }
             50% {
-                box-shadow: 1px 0.16rem 0.16rem 0 var(--warning-hover);
-                border: 0.0625rem solid var(--warning-hover);
+                box-shadow: 1px 0.16rem 0.16rem 0 var(--bg-warning-hover);
+                border: 0.0625rem solid var(--bg-warning-hover);
             }
             100% {
-                box-shadow: 1px 0.13rem 0.13rem 0 var(--warning);
-                border: 0.0625rem solid var(--warning);
+                box-shadow: 1px 0.13rem 0.13rem 0 var(--bg-warning);
+                border: 0.0625rem solid var(--bg-warning);
             }
         }
 
@@ -102,7 +102,7 @@
 .role-card {
     display: flex;
     flex-direction: column;
-    background-color: var(--card, white);
+    background-color: var(--bg-raised, white);
     border: 1px solid var(--border);
     border-radius: 14px;
     overflow: hidden;
@@ -132,7 +132,7 @@
             p {
                 margin: 0;
                 line-height: 24px;
-                color: var(--muted-foreground);
+                color: var(--fg-subtle);
             }
         }
 
@@ -151,7 +151,7 @@
 
         > p {
             margin: 0;
-            color: var(--muted-foreground);
+            color: var(--fg-subtle);
         }
     }
 
@@ -170,7 +170,7 @@
         align-items: flex-start;
         gap: 20px;
         padding: 20px;
-        background-color: var(--card, white);
+        background-color: var(--bg-raised, white);
         border: 1px solid var(--border);
         border-radius: 14px;
         overflow: hidden;
@@ -201,7 +201,7 @@
                 margin: 0;
                 font-size: 14px;
                 line-height: 20px;
-                color: var(--muted-foreground);
+                color: var(--fg-subtle);
             }
         }
     }

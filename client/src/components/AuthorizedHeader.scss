@@ -3,7 +3,7 @@
     align-items: center;
     gap: 8px;
     width: 100%;
-    background-color: var(--muted, #f5f5f4);
+    background-color: var(--bg-section, #f5f5f4);
     border-bottom: 1px solid var(--border, #d6d3d1);
     padding: 4px 40px;
 
@@ -15,7 +15,7 @@
     }
 
     .support-link {
-        color: var(--foreground, black);
+        color: var(--fg, black);
         text-decoration: none;
         padding: 0 8px;
     }
@@ -27,6 +27,6 @@
     justify-content: flex-end;
     gap: 25px;
     width: 100%;
-    background-color: var(--card, white);
+    background-color: var(--bg-raised, white);
     padding: 25px 60px 0 0;
 }

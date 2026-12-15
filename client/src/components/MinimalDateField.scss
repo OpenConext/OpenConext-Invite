@@ -11,10 +11,10 @@
         height: auto;
         margin-right: 10px;
         cursor: pointer;
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
 
         &:hover {
-            color: var(--foreground);
+            color: var(--fg);
         }
     }
 

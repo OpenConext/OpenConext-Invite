@@ -4,12 +4,12 @@
     .optional {
         margin-left: 4px;
         font-weight: 400;
-        color: var(--muted-foreground);
+        color: var(--fg-subtle);
     }
 
     textarea {
         height: 90px;
-        background-color: var(--card, white);
+        background-color: var(--bg-raised, white);
 
         &.small {
             height: 51px;
@@ -36,13 +36,13 @@
         margin-left: 10px;
         display: flex;
         border-radius: 4px;
-        border: 1px solid var(--primary);
+        border: 1px solid var(--theme-fg-primary);
         font-size: 20px;
-        color: var(--primary);
+        color: var(--theme-fg-primary);
         cursor: pointer;
 
         &:hover {
-            background-color: var(--info-subtle);
+            background-color: var(--bg-info-subtle);
         }
 
 
@@ -52,11 +52,11 @@
 
         svg {
 
-            color: var(--primary);
+            color: var(--theme-fg-primary);
             cursor: pointer;
 
             &:hover {
-                color: var(--primary-strong);
+                color: var(--theme-fg-primary);
             }
 
         }

@@ -35,7 +35,7 @@
 
 .user-menu-organization {
     font-size: 14px;
-    color: var(--muted-foreground, #525252);
+    color: var(--fg-subtle, #525252);
 }
 
 .user-menu-content {
@@ -52,7 +52,7 @@
 
     a {
         text-decoration: none;
-        color: var(--foreground, black);
+        color: var(--fg, black);
     }
 }
 

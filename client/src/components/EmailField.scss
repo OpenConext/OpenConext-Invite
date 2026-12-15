@@ -9,27 +9,27 @@ div.email-field {
         display: inline-block;
         margin: 12px 0 6px 0;
         min-width: 0;
-        color: var(--foreground, black);
+        color: var(--fg, black);
         position: relative;
         font-weight: 600;
     }
 
     .inner-email-field {
-        background: var(--card, white);
+        background: var(--bg-raised, white);
         display: flex;
         flex-wrap: wrap;
         width: 100%;
-        border: 1px solid var(--input);
+        border: 1px solid var(--border-field);
         border-radius: $br;
 
         &:focus-within {
             outline: none;
-            border: 1px solid var(--foreground);
+            border: 1px solid var(--fg);
             box-shadow: none;
         }
 
         &.error {
-            border: 1px solid var(--destructive);
+            border: 1px solid var(--border-danger);
         }
 
     }
@@ -54,7 +54,7 @@ div.email-field {
         margin: 10px 5px 0 5px;
         display: inline-block;
         position: relative;
-        background-color: var(--muted);
+        background-color: var(--bg-section);
         padding: 4px 26px 4px 10px;
         max-height: 32px;
 
@@ -66,7 +66,7 @@ div.email-field {
             &.icon {
                 padding: 8px 14px;
                 cursor: pointer;
-                color: var(--muted-foreground);
+                color: var(--fg-subtle);
                 position: absolute;
                 right: -8px;
                 top: -8px;
@@ -77,19 +77,19 @@ div.email-field {
                 }
 
                 &:hover {
-                    color: var(--destructive);
+                    color: var(--fg-danger);
                 }
 
                 &.disabled {
                     cursor: not-allowed;
-                    color: var(--success);
+                    color: var(--fg-success);
                 }
             }
         }
     }
 
     p.error {
-        color: var(--destructive);
+        color: var(--fg-danger);
         margin-top: 0.5rem;
     }
 
