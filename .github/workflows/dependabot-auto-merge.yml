@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Needed to read the check results of a PR
+  checks: read
+  statuses: read
 
 concurrency:
   group: auto-merge-dependabot-patch
@@ -45,13 +48,14 @@ jobs:
           now=$(date -u +%s)
           for pr in ${{ steps.prs.outputs.numbers }}; do
             title=$(gh pr view "$pr" --json title --jq '.title')
-            from=$(printf '%s' "$title" | sed -n 's/.*from[[:space:]]\([^[:space:]]*\) to .*/\1/p')
-            to=$(printf '%s' "$title" | sed -n 's/.*to[[:space:]]\([^[:space:]]*\)[[:space:]]*$/\1/p')
-            if [ -z "$from" ] || [ "$from" = "$to" ]; then
+            # Titles can have a suffix, e.g. "Bump x from 1.0.0 to 1.0.1 in /client"
+            from=$(printf '%s' "$title" | sed -n 's/.* from \([^ ]*\) to [^ ].*/\1/p')
+            to=$(printf '%s' "$title" | sed -n 's/.* from [^ ]* to \([^ ]*\).*/\1/p')
+            if [ -z "$from" ] || [ -z "$to" ] || [ "$from" = "$to" ]; then
               echo "PR #$pr: not a version update, skipping"
               continue
             fi
-            labels=$(gh pr view "$pr" --json labels --jq '[.[].name] | join(" ")')
+            labels=$(gh pr view "$pr" --json labels --jq '[.labels[].name] | join(" ")')
             if printf '%s' "$labels" | grep -qw 'github_actions'; then
               kind="github-actions"
             elif is_minor_or_patch "$from" "$to"; then
@@ -67,7 +71,12 @@ jobs:
               echo "PR #$pr: cooldown not reached (${age_days}/${COOLDOWN_DAYS} days), skipping"
               continue
             fi
-            if ! gh pr checks "$pr" >/dev/null 2>&1; then
+            # CI is path-filtered and does not run for github-actions updates, so
+            # only for those is it fine to have no checks at all
+            checks=$(gh pr view "$pr" --json statusCheckRollup --jq '.statusCheckRollup | length')
+            if [ "$checks" -eq 0 ] && [ "$kind" = "github-actions" ]; then
+              echo "PR #$pr: no checks reported for github-actions update"
+            elif ! gh pr checks "$pr" >/dev/null 2>&1; then
               echo "PR #$pr: not all checks are green, skipping"
               continue
             fi
