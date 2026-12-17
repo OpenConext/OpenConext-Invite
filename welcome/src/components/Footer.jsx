@@ -1,6 +1,7 @@
 import React from "react";
 import I18n from "../locale/I18n";
 import "./Footer.scss"
+import {OverridableComponent} from "../appCustomizations/CustomizationContext";
 import surfLogo from "../icons/surf-logo.svg?url";
 
 export const Footer = () => {
@@ -11,7 +12,9 @@ export const Footer = () => {
                 {I18n.t("footer.privacyTerms")}
             </a>
             <a className="surf-logo" href={I18n.t("footer.surfLink")} target="_blank" rel="noopener noreferrer">
-                <img src={surfLogo} alt="SURF"/>
+                <OverridableComponent appCustomizationReactNodeKey="footerLogo">
+                    <img src={surfLogo} alt="SURF"/>
+                </OverridableComponent>
             </a>
         </footer>
     );

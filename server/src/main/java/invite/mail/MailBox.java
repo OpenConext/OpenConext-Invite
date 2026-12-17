@@ -68,6 +68,8 @@ public class MailBox {
     private static final String PRIVACY_URL_NL = "https://support.surfconext.nl/privacy-nl";
     private static final String PRIVACY_URL_EN = "https://support.surfconext.nl/privacy";
     private static final String LOGO_CONTENT_ID = "surfLogo";
+    // Optional overlay (symlink to app-customizations/server), any file here wins over the default template
+    private static final String CUSTOMIZATIONS_TEMPLATES = "myCustomizations/templates/";
 
     private final MustacheFactory htmlMustacheFactory = new DefaultMustacheFactory(MailBox::templateReader);
 
@@ -84,7 +86,11 @@ public class MailBox {
     };
 
     private static Reader templateReader(String resourceName) {
-        InputStream stream = MailBox.class.getClassLoader().getResourceAsStream("templates/" + resourceName);
+        ClassLoader classLoader = MailBox.class.getClassLoader();
+        InputStream stream = classLoader.getResourceAsStream(CUSTOMIZATIONS_TEMPLATES + resourceName);
+        if (stream == null) {
+            stream = classLoader.getResourceAsStream("templates/" + resourceName);
+        }
         return stream != null ? new InputStreamReader(stream, StandardCharsets.UTF_8) : null;
     }
 
@@ -112,8 +118,12 @@ public class MailBox {
         this.welcomeUrl = welcomeUrl;
         this.environment = environment;
         this.productName = productName;
-        this.subjects = objectMapper.readValue(new ClassPathResource("/templates/subjects.json").getInputStream(), new TypeReference<>() {
-        });
+        ClassPathResource subjectsOverride = new ClassPathResource(CUSTOMIZATIONS_TEMPLATES + "subjects.json");
+        ClassPathResource subjectsResource = subjectsOverride.exists() ? subjectsOverride : new ClassPathResource("/templates/subjects.json");
+        try (InputStream subjectsStream = subjectsResource.getInputStream()) {
+            this.subjects = objectMapper.readValue(subjectsStream, new TypeReference<>() {
+            });
+        }
 
     }
 

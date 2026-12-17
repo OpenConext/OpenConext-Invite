@@ -26,7 +26,8 @@ import {CaretUpDownIcon, CheckIcon} from "@phosphor-icons/react";
 import {menu as fetchMenu} from "../api";
 import {persistOrganization, readRequestedOrganization, stripOrganizationParam} from "../utils/Organization";
 import {UserMenu} from "./UserMenu";
-import logoUrl from "../icons/logo2.svg?url";
+import {OverridableComponent} from "../appCustomizations/CustomizationContext";
+import logoUrl from "../icons/surf-logo.svg?url";
 import {AccessActivation} from "./AccessActivation";
 
 export const SharedMenu = () => {
@@ -80,7 +81,9 @@ export const SharedMenu = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" className="brand-button" render={
                             <a href={withCrossAppParams(`${ACCESS_URL}/`)} className="brand-logo">
-                                <img src={logoUrl} alt="SURF Access"/>
+                                <OverridableComponent appCustomizationReactNodeKey="appLogo">
+                                    <img src={logoUrl} alt="SURF"/>
+                                </OverridableComponent>
                             </a>
                         }/>
                     </SidebarMenuItem>

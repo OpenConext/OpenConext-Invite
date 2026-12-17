@@ -53,3 +53,8 @@ spieldata
 SPRING_MIGRATION.md
 access
 DesignSystem
+### App customizations ###
+app-customizations
+client/src/appCustomizations/myCustomizations
+welcome/src/appCustomizations/myCustomizations
+server/src/main/resources/myCustomizations
