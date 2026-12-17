@@ -193,6 +193,9 @@ public class UserController {
                     .filter(StringUtils::hasText)
                     .forEach(guid -> roleCountPerOrganizationGUID.putIfAbsent(guid, 0L)));
         }
+        if (StringUtils.hasText(user.getOrganizationGUID())) {
+            roleCountPerOrganizationGUID.putIfAbsent(user.getOrganizationGUID(), 0L);
+        }
         List<Map<String, Object>> organizations = roleCountPerOrganizationGUID.entrySet().stream()
                 .flatMap(entry -> manage.identityProvidersByInstitutionalGUID(entry.getKey()).stream()
                         .map(identityProvider -> {
