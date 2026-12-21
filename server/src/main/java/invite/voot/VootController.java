@@ -54,6 +54,7 @@ public class VootController {
             user.setLastActivity(Instant.now());
             userRepository.save(user);
             List<Map<String, String>> roles = user.getUserRoles().stream()
+                    .filter(userRole -> !userRole.isExpired())
                     .filter(userRole -> userRole.getAuthority().equals(Authority.GUEST) || userRole.isGuestRoleIncluded())
                     .map(this::parseUserRole).collect(Collectors.toList());
 

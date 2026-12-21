@@ -289,4 +289,40 @@ class ProvisioningServiceDefaultTest extends AbstractTest {
         assertTrue(updateRequest.contains(String.format("id=%s", remoteScimIdentifier)));
     }
 
+    @Test
+    void updateGroupRequestWithoutDeprovisionedMembers() throws JsonProcessingException {
+        expireUserRoles(GUEST_SUB, 10, true);
+        User guest = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
+        this.stubForManageProvisioning(List.of("1"));
+        this.stubForCreateScimRole();
+        this.stubForCreateScimUser();
+        this.stubForUpdateScimRole();
+
+        transactionTemplate.executeWithoutResult(status ->
+                provisioningService.updateGroupRequest(findUserRole(MANAGE_SUB, "Wiki"), OperationType.add));
+
+        List<LoggedRequest> requests = findAll(putRequestedFor(urlPathMatching("/api/scim/v2/Groups/(.*)")));
+        assertEquals(1, requests.size());
+        List<?> members = (List<?>) objectMapper.readValue(requests.getFirst().getBodyAsString(), Map.class).get("members");
+        assertEquals(1, members.size());
+        assertTrue(remoteProvisionedUserRepository.findByManageProvisioningIdAndUser("7", guest).isEmpty());
+    }
+
+    @Test
+    void deleteUserRequestForRoleWithDeprovisionedUserRole() throws JsonProcessingException {
+        //Wiki is expired and deprovisioned, but the user is still provisioned because of the active Research role
+        expireUserRoles(GUEST_SUB, 10, true);
+        UserRole research = findUserRole(GUEST_SUB, "Research");
+        research.renew(null);
+        userRoleRepository.save(research);
+        User guest = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
+        remoteProvisionedUserRepository.save(new RemoteProvisionedUser(guest, UUID.randomUUID().toString(), "7"));
+        this.stubForManageProvisioning(List.of("1"));
+        this.stubForDeleteScimUser();
+
+        transactionTemplate.executeWithoutResult(status ->
+                provisioningService.deleteUserRequest(roleRepository.findByName("Wiki").get()));
+
+        assertTrue(remoteProvisionedUserRepository.findByManageProvisioningIdAndUser("7", guest).isPresent());
+    }
 }

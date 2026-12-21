@@ -39,6 +39,11 @@ public class UserRole implements Serializable {
     @Column(name = "guest_role_included")
     private boolean guestRoleIncluded;
 
+    //Expired and already removed from the remote provisionings, but not yet deleted. See ResourceCleaner
+    @Column(name = "deprovisioned")
+    @JsonIgnore
+    private boolean deprovisioned;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
@@ -70,10 +75,41 @@ public class UserRole implements Serializable {
         this.role = role;
         this.authority = authority;
         this.guestRoleIncluded = guestRoleIncluded;
-        Integer defaultExpiryDays = role.getDefaultExpiryDays();
-        this.endDate = endDate == null && authority.equals(Authority.GUEST) ?
-                Instant.now().plus(defaultExpiryDays != null ? defaultExpiryDays : 365, ChronoUnit.DAYS) : endDate;
+        this.endDate = resolveEndDate(role, authority, endDate);
         this.createdAt = Instant.now();
+    }
+
+    private static Instant resolveEndDate(Role role, Authority authority, Instant endDate) {
+        Integer defaultExpiryDays = role.getDefaultExpiryDays();
+        return endDate == null && authority.equals(Authority.GUEST) ?
+                Instant.now().plus(defaultExpiryDays != null ? defaultExpiryDays : 365, ChronoUnit.DAYS) : endDate;
+    }
+
+    @Transient
+    @JsonIgnore
+    public boolean isExpired() {
+        return endDate != null && endDate.isBefore(Instant.now());
+    }
+
+    @Transient
+    @JsonIgnore
+    public void renew(Instant newEndDate) {
+        this.endDate = newEndDate;
+        if (!isExpired()) {
+            this.deprovisioned = false;
+            //The user must be notified again before the new endDate
+            this.expiryNotifications = 0;
+        }
+    }
+
+    //A user can only have one userRole for each role, therefore an expired userRole is re-used when the role is granted again
+    @Transient
+    @JsonIgnore
+    public void reactivate(String inviter, Authority authority, boolean guestRoleIncluded, Instant newEndDate) {
+        this.inviter = inviter;
+        this.authority = authority;
+        this.guestRoleIncluded = guestRoleIncluded;
+        this.renew(resolveEndDate(this.role, authority, newEndDate));
     }
 
     @Transient

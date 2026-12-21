@@ -253,6 +253,7 @@ public class RoleController implements ApplicationResource {
 
     private void assertRoleAccess(@PathVariable("manageId") String manageId, @Parameter(hidden = true) User user, Set<String> applicationManageIdentifiers) {
         Set<String> roleManageIdentifiers = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
                 //If the user has a userRole as Inviter, then we must exclude those
                 .filter(userRole -> userRole.getAuthority().hasEqualOrHigherRights(Authority.MANAGER))
                 .map(userRole -> userRole.getRole().applicationsUsed())
@@ -362,7 +363,8 @@ public class RoleController implements ApplicationResource {
             role.copyImmutableAttributes(previousRole);
         }
         List<Application> previousApplications = new ArrayList<>();
-        Optional<UserRole> optionalUserRole = user.userRoleForRole(role);
+        Optional<UserRole> optionalUserRole = user.userRoleForRole(role)
+                .filter(userRole -> !userRole.isExpired());
         boolean immutableApplicationUsages = (!user.isSuperUser() &&
                 optionalUserRole.isPresent() && optionalUserRole.get().getAuthority().equals(Authority.MANAGER)) ||
                 StringUtils.hasText(role.getCrmRoleId());

@@ -27,6 +27,12 @@ const AUTHORITIES_HIERARCHY = {
     [AUTHORITIES.GUEST]: 6
 }
 
+//An expired userRole has an endDate (epoch seconds) in the past, without an endDate a userRole never expires
+export const isUserRoleExpired = userRole => !isEmpty(userRole.endDate) && userRole.endDate * 1000 < Date.now();
+
+//Expired userRoles are still returned by the server, but the user can't derive any rights from them
+export const activeUserRoles = user => (user.userRoles || []).filter(userRole => !isUserRoleExpired(userRole));
+
 export const highestAuthority = (user, forceApplications = true) => {
     if (user.superUser) {
         return AUTHORITIES.SUPER_USER;
@@ -37,7 +43,7 @@ export const highestAuthority = (user, forceApplications = true) => {
     if (!isEmpty(user.userApplications)) {
         return AUTHORITIES.APPLICATION_MANAGER;
     }
-    return (user.userRoles || []).reduce((acc, u) => {
+    return activeUserRoles(user).reduce((acc, u) => {
         if (AUTHORITIES_HIERARCHY[acc] > AUTHORITIES_HIERARCHY[AUTHORITIES[u.authority]]) {
             return u.authority
         }
@@ -67,10 +73,14 @@ const isManagerForUserRole = (user, userRole) => {
         return false;
     }
     const userRoleManageIdentifiers = userRole.role.applicationUsages.map(appUsage => appUsage.application.manageId);
-    return (user.userRoles || [])
-        .filter(ur => AUTHORITIES_HIERARCHY[ur.authority] >= AUTHORITIES_HIERARCHY[AUTHORITIES.MANAGER])
+    return activeUserRoles(user)
+        .filter(ur => AUTHORITIES_HIERARCHY[ur.authority] <= AUTHORITIES_HIERARCHY[AUTHORITIES.MANAGER])
         .some(ur => ur.role.applicationUsages.some(appUsage => userRoleManageIdentifiers.includes(appUsage.application.manageId)))
 }
+
+//Same rule as on the server, being a member of the role is not enough
+const hasHigherAuthorityInRole = (user, role, authority) => activeUserRoles(user)
+    .some(ur => ur.role.id === role.id && AUTHORITIES_HIERARCHY[ur.authority] < AUTHORITIES_HIERARCHY[authority]);
 
 export const allowedToEditRole = (user, role) => {
     if (user.superUser) {
@@ -92,7 +102,7 @@ export const allowedToEditRole = (user, role) => {
         }
     }
     //One the userRoles must have the same manageId as the role
-    const userRole = user.userRoles.find(userRole => userRole.role.id === role.id);
+    const userRole = activeUserRoles(user).find(userRole => userRole.role.id === role.id);
     return !isEmpty(userRole) && AUTHORITIES_HIERARCHY[userRole.authority] <= AUTHORITIES_HIERARCHY[AUTHORITIES.MANAGER];
 }
 
@@ -130,12 +140,12 @@ export const allowedToRenewUserRole = (user, userRole, deleteAction = false, tar
             return allowedByApplicationForInstitutionAdmin || allowedByApplicationManager;
         case AUTHORITIES.INVITER :
             return allowedByApplicationManager || isUserAllowed(AUTHORITIES.MANAGER, user) &&
-                ((user.userRoles || []).some(ur => userRole.role.id === ur.role.id)
+                (hasHigherAuthorityInRole(user, userRole.role, usedAuthority)
                     || allowedByApplicationForManager
                     || allowedByApplicationForInstitutionAdmin);
         case  AUTHORITIES.GUEST:
             return allowedByApplicationManager || isUserAllowed(AUTHORITIES.INVITER, user) &&
-                (user.userRoles.some(ur => userRole.role.id === ur.role.id)
+                (hasHigherAuthorityInRole(user, userRole.role, usedAuthority)
                     || allowedByApplicationForManager
                     || allowedByApplicationForInstitutionAdmin);
         default:
@@ -153,7 +163,7 @@ export const markAndFilterRoles = (user, allRoles, locale, multiple, separator, 
         deriveApplicationAttributes(role, locale, multiple, separator);
     });
     if (!user.superUser) {
-        const userRoles = user.userRoles
+        const userRoles = activeUserRoles(user)
             .filter(userRole => userRole.authority !== AUTHORITIES.GUEST);
         userRoles.forEach(userRole => {
             userRole.isUserRole = true;
@@ -229,7 +239,7 @@ export const allowedAuthoritiesForInvitation = (user, selectedRoles) => {
         .filter(role => {
             role = role.isUserRole ? role.role : role;
             return (!isEmpty(user.organizationGUID) && user.organizationGUID === role.organizationGUID) ||
-                user.userRoles.some(userRole => userRole.role.id === role.id)
+                activeUserRoles(user).some(userRole => userRole.role.id === role.id)
         });
 
     if (!isUserAllowed(AUTHORITIES.INVITER, user)) {

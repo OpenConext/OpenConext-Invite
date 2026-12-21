@@ -168,6 +168,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
 
         //Needs to be modifiable
         List<Role> roles = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
                 .filter(userRole -> !userRole.getAuthority().equals(Authority.GUEST))
                 .map(UserRole::getRole)
                 .collect(Collectors.toCollection(ArrayList::new));
@@ -208,6 +209,7 @@ public class InternalInviteController implements ApplicationResource, Invitation
             return ResponseEntity.ok(true);
         }
         long roleCount = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
                 .filter(userRole -> !userRole.getAuthority().equals(Authority.GUEST))
                 .count();
         if (roleCount > 0) {

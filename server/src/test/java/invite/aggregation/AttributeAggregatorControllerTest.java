@@ -181,4 +181,21 @@ class AttributeAggregatorControllerTest extends AbstractTest {
                 "urn:mace:surfnet.nl:surfnet.nl:sab:role:SURFconextbeheerder").sorted().toList();
         assertEquals(expected, autorizations);
     }
+
+    @Test
+    void getGroupMembershipsExpired() throws JsonProcessingException {
+        expireUserRoles(GUEST_SUB, 1, false);
+        stubForManageProviderByEntityID(SAML20_SP, "https://research");
+        List<Map<String, String>> roles = given()
+                .when()
+                .auth().preemptive().basic("aa", "secret")
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParam("sub", GUEST_SUB)
+                .queryParam("SPentityID", "https://research")
+                .get("/api/external/v1/aa/{sub}")
+                .as(new TypeRef<>() {
+                });
+        assertEquals(0, roles.size());
+    }
 }

@@ -38,6 +38,7 @@ public class ResourceCleaner {
     private final int lastActivityDurationDays;
     private final int purgeAuditLogDays;
     private final int purgeExpiredInvitationDays;
+    private final int purgeExpiredUserRolesDays;
     private final InvitationRepository invitationRepository;
 
 
@@ -50,7 +51,8 @@ public class ResourceCleaner {
                            InvitationRepository invitationRepository,
                            @Value("${cron.last-activity-duration-days}") int lastActivityDurationDays,
                            @Value("${cron.purge-audit-log-days}") int purgeAuditLogDays,
-                           @Value("${cron.purge-expired-invitations-days}") int purgeExpiredInvitationDays) {
+                           @Value("${cron.purge-expired-invitations-days}") int purgeExpiredInvitationDays,
+                           @Value("${cron.purge-expired-user-roles-days:30}") int purgeExpiredUserRolesDays) {
         this.userRepository = userRepository;
         this.userRoleRepository = userRoleRepository;
         this.userRoleAuditRepository = userRoleAuditRepository;
@@ -59,6 +61,7 @@ public class ResourceCleaner {
         this.provisioningService = provisioningService;
         this.purgeAuditLogDays = purgeAuditLogDays;
         this.purgeExpiredInvitationDays = purgeExpiredInvitationDays;
+        this.purgeExpiredUserRolesDays = purgeExpiredUserRolesDays;
         this.invitationRepository = invitationRepository;
     }
 
@@ -75,10 +78,12 @@ public class ResourceCleaner {
     public Map<String, Object> doClean() {
         List<User> users = cleanNonActiveUsers();
         List<User> orphans = cleanOrphanedUser();
+        List<UserRole> deprovisionedUserRoles = deprovisionExpiredUserRoles();
         List<UserRole> userRoles = cleanUserRoles();
         return Map.of(
                 "DeletedNonActiveUsers", users,
                 "DeletedOrphanUsers", orphans,
+                "DeprovisionedUserRoles", deprovisionedUserRoles,
                 "DeletedExpiredUserRoles", userRoles,
                 "DeletedUserRoleAudits", cleanUserRoleAudit(),
                 "DeletedExpiredInvitations", cleanExpiredInvitation()
@@ -111,8 +116,31 @@ public class ResourceCleaner {
         });
     }
 
+    //Expired userRoles are kept to be able to make them active again, but access to the remote applications ends immediately
+    private List<UserRole> deprovisionExpiredUserRoles() {
+        List<UserRole> userRoles = userRoleRepository
+                .findByEndDateBeforeAndExpiryNotificationsAndDeprovisionedFalse(Instant.now(), 1);
+        return userRoles.stream().filter(userRole -> {
+            String email = userRole.getUser().getEmail();
+            String roleName = userRole.getRole().getName();
+            try {
+                provisioningService.deleteUserRoleRequest(userRole);
+                userRole.setDeprovisioned(true);
+                userRoleRepository.save(userRole);
+
+                LOG.info(String.format("Deprovisioned expired userRole for user %s and role %s", email, roleName));
+                return true;
+            } catch (RuntimeException e) {
+                //Will be retried in the next run
+                LOG.error(String.format("Error in deprovisioning expired userRole for user %s and role %s", email, roleName), e);
+                return false;
+            }
+        }).toList();
+    }
+
     private List<UserRole> cleanUserRoles() {
-        List<UserRole> userRoles = userRoleRepository.findByEndDateBeforeAndExpiryNotifications(Instant.now(), 1);
+        Instant past = Instant.now().minus(Period.ofDays(purgeExpiredUserRolesDays));
+        List<UserRole> userRoles = userRoleRepository.findByEndDateBeforeAndExpiryNotifications(past, 1);
         userRoles.forEach(userRole -> {
             User user = userRole.getUser();
             Role role = userRole.getRole();
@@ -121,9 +149,10 @@ public class ResourceCleaner {
                 provisioningService.deleteUserRoleRequest(userRole);
                 userRoleRepository.deleteUserRoleById(userRole.getId());
 
-                LOG.info(String.format("Deleted userRole for user %s and role %s with an endDate in the past",
+                LOG.info(String.format("Deleted userRole for user %s and role %s with an endDate more than %s days in the past",
                         user.getEmail(),
-                        role.getName()));
+                        role.getName(),
+                        purgeExpiredUserRolesDays));
             } catch (RuntimeException e) {
                 LOG.error(String.format("Error in provisioningService#updateGroupRequest for user %s and userRole %s",
                         user.getEmail(), role.getName()), e);

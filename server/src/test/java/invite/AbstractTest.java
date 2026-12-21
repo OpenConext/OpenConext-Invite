@@ -915,4 +915,20 @@ public abstract class AbstractTest {
         repository.saveAll(Arrays.asList(entities));
     }
 
+    protected void expireUserRoles(String sub, int daysAgo, boolean deprovisioned) {
+        User user = userRepository.findBySubIgnoreCase(sub).get();
+        user.getUserRoles().forEach(userRole -> {
+            userRole.setEndDate(Instant.now().minus(daysAgo, ChronoUnit.DAYS));
+            userRole.setExpiryNotifications(1);
+            userRole.setDeprovisioned(deprovisioned);
+        });
+        userRepository.save(user);
+    }
+
+    protected UserRole findUserRole(String sub, String roleName) {
+        return userRepository.findBySubIgnoreCase(sub).get().getUserRoles().stream()
+                .filter(userRole -> userRole.getRole().getName().equals(roleName))
+                .findFirst()
+                .get();
+    }
 }

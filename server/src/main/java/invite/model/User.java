@@ -257,6 +257,8 @@ public class User implements Serializable, Provisionable {
 
     private Set<ManageIdentifier> manageIdentifierSet(Set<UserRole> userRoleSet) {
         return userRoleSet.stream()
+                //Deprovisioned userRoles do not count, as the user is already removed from the provisionings
+                .filter(userRole -> !userRole.isDeprovisioned())
                 .filter(userRole -> userRole.getAuthority().equals(Authority.GUEST) || userRole.isGuestRoleIncluded())
                 .map(userRole -> userRole.getRole().getApplicationUsages())
                 .flatMap(Collection::stream)

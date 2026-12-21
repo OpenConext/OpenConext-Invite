@@ -312,6 +312,74 @@ class UserRoleControllerTest extends AbstractTest {
     }
 
     @Test
+    void expiredUserRoleIsShownAndCanBeMadeActive() throws Exception {
+        stubForManageProvisioning(List.of());
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", MANAGE_SUB);
+        expireUserRoles(GUEST_SUB, 10, true);
+        UserRole userRole = findUserRole(GUEST_SUB, "Wiki");
+        User guest = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
+
+        Map<String, Object> page = given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParams("roleId", userRole.getRole().getId())
+                .pathParams("guests", true)
+                .get("/api/v1/user_roles/search/{roleId}/{guests}")
+                .as(new TypeRef<>() {
+                });
+        List<Map<String, Object>> content = (List<Map<String, Object>>) page.get("content");
+        assertTrue(content.stream().anyMatch(m -> ((Number) m.get("id")).longValue() == userRole.getId()));
+
+        stubForManageProvisioning(List.of("1"));
+        stubForProvisionEduID(UUID.randomUUID().toString());
+        stubForCreateScimRole();
+        stubForCreateScimUser();
+        stubForUpdateScimRole();
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .body(new UpdateUserRole(userRole.getId(), Instant.now().plus(30, ChronoUnit.DAYS)))
+                .put("/api/v1/user_roles")
+                .then()
+                .statusCode(201);
+
+        UserRole updatedUserRole = findUserRole(GUEST_SUB, "Wiki");
+        assertFalse(updatedUserRole.isExpired());
+        assertFalse(updatedUserRole.isDeprovisioned());
+        assertEquals(0, updatedUserRole.getExpiryNotifications());
+        //The user is provisioned again
+        assertTrue(remoteProvisionedUserRepository.findByManageProvisioningIdAndUser("7", guest).isPresent());
+        assertTrue(remoteProvisionedGroupRepository.findByManageProvisioningIdAndRole("7", userRole.getRole()).isPresent());
+        //The other roles are not affected
+        assertTrue(findUserRole(GUEST_SUB, "Research").isDeprovisioned());
+    }
+
+    @Test
+    void updateEndDateByExpiredManager() throws Exception {
+        stubForManageProvisioning(List.of());
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", MANAGE_SUB);
+        expireUserRoles(MANAGE_SUB, 1, false);
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .body(new UpdateUserRole(findUserRole(MANAGE_SUB, "Wiki").getId(), Instant.now().plus(30, ChronoUnit.DAYS)))
+                .put("/api/v1/user_roles")
+                .then()
+                .statusCode(403);
+        assertTrue(findUserRole(MANAGE_SUB, "Wiki").isExpired());
+    }
+
+    @Test
     void updateEndDateNotFound() throws Exception {
         AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", MANAGE_SUB);
         given()
@@ -563,6 +631,28 @@ class UserRoleControllerTest extends AbstractTest {
                 null,
                 true
         ), "urn:collab:person:example.com:inviter", 4);
+    }
+
+    @Test
+    void userRoleProvisioningExpiredUserRole() throws Exception {
+        expireUserRoles(GUEST_SUB, 10, true);
+        Long userRoleId = findUserRole(GUEST_SUB, "Wiki").getId();
+        doUserRoleProvisioning(new UserRoleProvisioning(
+                List.of(roleRepository.findByName("Wiki").get().getId()),
+                Authority.GUEST,
+                GUEST_SUB,
+                "ann.doe@example.com",
+                null,
+                null,
+                null,
+                "Ann Doe",
+                null,
+                false
+        ), GUEST_SUB, 3);
+        UserRole userRole = findUserRole(GUEST_SUB, "Wiki");
+        assertEquals(userRoleId, userRole.getId());
+        assertFalse(userRole.isExpired());
+        assertFalse(userRole.isDeprovisioned());
     }
 
     @Test

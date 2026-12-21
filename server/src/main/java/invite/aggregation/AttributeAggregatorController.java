@@ -85,6 +85,7 @@ public class AttributeAggregatorController {
 
         Map<String, Object> provider = optionalProvider.get();
         List<Map<String, String>> userRoleList = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
                 .filter(userRole -> userRole.getRole().applicationsUsed().stream()
                         .anyMatch(application -> application.getManageId().equals(provider.get(ID))))
                 .filter(userRole -> userRole.getAuthority().equals(Authority.GUEST) || userRole.isGuestRoleIncluded())
@@ -97,6 +98,7 @@ public class AttributeAggregatorController {
                 .toList();
         if (!autorisatieRoles.isEmpty()) {
             user.getUserRoles().stream()
+                    .filter(userRole -> !userRole.isExpired())
                     .map(userRole -> userRole.getRole())
                     .filter(r -> r.getOrganisation() != null)
                     .findFirst()

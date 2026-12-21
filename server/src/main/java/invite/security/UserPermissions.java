@@ -117,7 +117,7 @@ public class UserPermissions {
             LOG.debug(String.format("user %s is ApplicationManager", user.getEduPersonPrincipalName()));
             return;
         }
-        if (user.getUserRoles().stream()
+        if (activeUserRoles(user).stream()
                 .noneMatch(userRole -> userRole.getAuthority().hasEqualOrHigherRights(authority)))
             throw new UserRestrictionException(String.format("User %s is not an Authority %s", user.getEmail(), authority));
     }
@@ -179,7 +179,7 @@ public class UserPermissions {
             }
         }
         //For all roles verify that the user has a higher authority then the one requested for all off the roles
-        Set<UserRole> userRoles = user.getUserRoles();
+        Set<UserRole> userRoles = activeUserRoles(user);
         boolean allowed = roles.stream()
                 .allMatch(role -> {
                     boolean mayInviteByInstitutionAdmin = isInstitutionAdminOfRole(user, role);
@@ -244,7 +244,7 @@ public class UserPermissions {
                 return;
             }
         }
-        user.getUserRoles().stream()
+        activeUserRoles(user).stream()
                 .filter(userRole -> (userRole.getRole().getId().equals(accessRole.getId()) &&
                         userRole.getAuthority().hasEqualOrHigherRights(authority)) ||
                         (userRole.hasAccessToApplication(accessRole) &&
@@ -272,6 +272,13 @@ public class UserPermissions {
         return user.isInstitutionAdmin()
                 && StringUtils.hasText(user.getOrganizationGUID())
                 && user.getOrganizationGUID().equals(role.getOrganizationGUID());
+    }
+
+    //Expired userRoles are not deleted immediately, but do not give any rights
+    private static Set<UserRole> activeUserRoles(User user) {
+        return user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
+                .collect(Collectors.toSet());
     }
 
     //Does one of the userRoles has Authority.MANAGE and has the same application as the role

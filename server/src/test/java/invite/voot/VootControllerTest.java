@@ -89,4 +89,19 @@ class VootControllerTest extends AbstractTest {
                 });
         assertEquals(0, groups.size());
     }
+
+    @Test
+    void getGroupMembershipsExpired() {
+        expireUserRoles(GUEST_SUB, 1, false);
+        List<Map<String, String>> groups = given()
+                .when()
+                .auth().preemptive().basic("voot", "secret")
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .pathParam("sub", GUEST_SUB)
+                .get("/api/external/v1/voot/{sub}")
+                .as(new TypeRef<>() {
+                });
+        assertEquals(0, groups.size());
+    }
 }

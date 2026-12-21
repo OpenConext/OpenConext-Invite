@@ -342,6 +342,45 @@ class InvitationControllerTest extends AbstractTest {
     }
 
     @Test
+    void acceptForExpiredUserRole() throws Exception {
+        AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", GUEST_SUB);
+        expireUserRoles(GUEST_SUB, 10, true);
+        Long userRoleId = findUserRole(GUEST_SUB, "Research").getId();
+
+        //Invitation for the Research role
+        String hash = Authority.MANAGER.name();
+        Invitation invitation = invitationRepository.findByHash(hash).get();
+        invitation.setIntendedAuthority(Authority.GUEST);
+        invitationRepository.save(invitation);
+
+        stubForManageProvisioning(List.of("4"));
+        stubForCreateScimUser();
+        stubForCreateScimRole();
+        stubForUpdateScimRolePatch();
+
+        given()
+                .when()
+                .filter(accessCookieFilter.cookieFilter())
+                .accept(ContentType.JSON)
+                .header(accessCookieFilter.csrfToken().getHeaderName(), accessCookieFilter.csrfToken().getToken())
+                .contentType(ContentType.JSON)
+                .body(new AcceptInvitation(hash, invitation.getId()))
+                .post("/api/v1/invitations/accept")
+                .then()
+                .statusCode(201);
+
+        User user = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
+        assertEquals(3, user.getUserRoles().size());
+        UserRole userRole = findUserRole(GUEST_SUB, "Research");
+        assertEquals(userRoleId, userRole.getId());
+        assertFalse(userRole.isExpired());
+        assertFalse(userRole.isDeprovisioned());
+        assertEquals(0, userRole.getExpiryNotifications());
+        assertTrue(remoteProvisionedUserRepository.findByManageProvisioningIdAndUser("8", user).isPresent());
+        assertEquals(1, findAll(patchRequestedFor(urlPathMatching("/api/scim/v2/Groups/(.*)"))).size());
+    }
+
+    @Test
     void acceptWithCRMConstraint() throws Exception {
         AccessCookieFilter accessCookieFilter = openIDConnectFlow("/api/v1/users/login", KB_USER_SUB);
 

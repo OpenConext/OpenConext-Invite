@@ -25,6 +25,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class ResourceCleanerUnitTest {
 
@@ -45,7 +46,8 @@ class ResourceCleanerUnitTest {
             invitationRepository,
             5,
             5,
-            5);
+            5,
+            30);
 
 
     @SneakyThrows
@@ -58,6 +60,8 @@ class ResourceCleanerUnitTest {
         when(userRepository.findNonSuperUserWithoutUserRoles())
                 .thenReturn(users);
         when(userRoleRepository.findByEndDateBeforeAndExpiryNotifications(any(Instant.class), eq(1)))
+                .thenReturn(List.of(new UserRole("Inviter", new User(), new Role(), Authority.INVITER)));
+        when(userRoleRepository.findByEndDateBeforeAndExpiryNotificationsAndDeprovisionedFalse(any(Instant.class), eq(1)))
                 .thenReturn(List.of(new UserRole("Inviter", new User(), new Role(), Authority.INVITER)));
         when(userRoleAuditRepository.deleteByCreatedAtBefore(any(Instant.class))).thenReturn(5);
         when(invitationRepository.deleteByExpiryDateBefore(any(Instant.class))).thenReturn(3);
@@ -87,9 +91,23 @@ class ResourceCleanerUnitTest {
         Map<String, Object> results = subject.doClean();
         assertEquals(2, ((List<?>) results.get("DeletedNonActiveUsers")).size());
         assertEquals(2, ((List<?>) results.get("DeletedOrphanUsers")).size());
+        assertEquals(1, ((List<?>) results.get("DeprovisionedUserRoles")).size());
         assertEquals(1, ((List<?>) results.get("DeletedExpiredUserRoles")).size());
         assertEquals(5, (int) results.get("DeletedUserRoleAudits"));
         assertEquals(3, (int) results.get("DeletedExpiredInvitations"));
+    }
+
+    @Test
+    void deprovisionErrorIsRetried() {
+        UserRole userRole = new UserRole("Inviter", new User(), new Role(), Authority.GUEST);
+        when(userRoleRepository.findByEndDateBeforeAndExpiryNotificationsAndDeprovisionedFalse(any(Instant.class), eq(1)))
+                .thenReturn(List.of(userRole));
+        doThrow(new RuntimeException()).when(provisioningService).deleteUserRoleRequest(userRole);
+
+        Map<String, Object> results = subject.doClean();
+
+        assertEquals(0, ((List<?>) results.get("DeprovisionedUserRoles")).size());
+        assertFalse(userRole.isDeprovisioned());
     }
 
 }

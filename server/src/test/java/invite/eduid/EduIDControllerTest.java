@@ -72,4 +72,22 @@ class EduIDControllerTest extends AbstractTest {
                 .then()
                 .statusCode(403);
     }
+
+    @Test
+    void guestsByOrganizationGUIDExpired() {
+        User ann = userRepository.findBySubIgnoreCase(GUEST_SUB).orElseThrow();
+        ann.setEduPersonPrincipalName("ann@eduid.nl");
+        userRepository.save(ann);
+        expireUserRoles(GUEST_SUB, 1, false);
+
+        List<Map<String, Object>> guests = given()
+                .when()
+                .auth().preemptive().basic("eduid", "secret")
+                .accept(ContentType.JSON)
+                .pathParam("organizationGUID", ORGANISATION_GUID)
+                .get(PATH)
+                .as(new TypeRef<>() {
+                });
+        assertEquals(0, guests.size());
+    }
 }

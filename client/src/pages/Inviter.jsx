@@ -7,7 +7,7 @@ import HappyLogo from "../icons/landing/undraw_startled_-8-p0r.svg?url";
 import DOMPurify from "dompurify";
 import {useNavigate} from "react-router";
 import {InvitationRoleCard} from "../components/InvitationRoleCard";
-import {AUTHORITIES} from "../utils/UserRole";
+import {activeUserRoles, AUTHORITIES} from "../utils/UserRole";
 
 export const Inviter = () => {
 
@@ -49,7 +49,7 @@ export const Inviter = () => {
                     <Button onClick={() => navigate("/invitation/new")}>{I18n.t("inviter.sendInvite")}</Button>
                 </div>
                 <h3 className={"sub-info"}>{I18n.t("inviter.manage")}</h3>
-                {user.userRoles
+                {activeUserRoles(user)
                     .filter(userRole => userRole.authority !== AUTHORITIES.GUEST)
                     .sort((ur1, ur2) => ur1.role.name.localeCompare(ur2.role.name))
                     .map((userRole, index) => renderUserRole(userRole.role, index))}

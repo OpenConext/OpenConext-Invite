@@ -15,7 +15,7 @@ import {useAppStore} from "../stores/AppStore";
 import {UnitHeader} from "../components/UnitHeader";
 import WebsiteIcon from "../icons/network-information.svg";
 import PersonIcon from "../icons/persons.svg";
-import {allowedToEditRole, AUTHORITIES, highestAuthority, isUserAllowed, urnFromRole} from "../utils/UserRole";
+import {activeUserRoles, allowedToEditRole, AUTHORITIES, highestAuthority, isUserAllowed, urnFromRole} from "../utils/UserRole";
 import Tabs from "../components/Tabs";
 import {Page} from "../components/Page";
 import {UserRoles} from "../tabs/UserRoles";
@@ -85,7 +85,7 @@ export const Role = () => {
                     setFlash(I18n.t("roles.unknownInManageDisabled"), "error");
                 }
                 setLoading(false);
-                setUserRole((user.userRoles || []).find(ur => ur.role.id === res.id));
+                setUserRole(activeUserRoles(user).find(ur => ur.role.id === res.id));
 
             })
             .catch(() => navigate("/"))

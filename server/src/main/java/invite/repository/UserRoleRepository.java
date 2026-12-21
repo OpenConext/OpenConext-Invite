@@ -27,6 +27,8 @@ public interface UserRoleRepository extends JpaRepository<UserRole, Long>, Query
 
     List<UserRole> findByEndDateBeforeAndExpiryNotifications(Instant instant, Integer expiryNotifications);
 
+    List<UserRole> findByEndDateBeforeAndExpiryNotificationsAndDeprovisionedFalse(Instant instant, Integer expiryNotifications);
+
     List<UserRole> findByRole(Role role);
 
     List<UserRole> findByRoleAndAuthorityIn(Role role, List<Authority> authorities);

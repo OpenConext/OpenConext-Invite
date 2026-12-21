@@ -92,6 +92,9 @@ cron:
   purge-audit-log-days: 365
   # A value of 0 means no invitations will be deleted
   purge-expired-invitations-days: 365
+  # Number of days an expired user role is kept, before it is deleted. In this period the user role has no effect, but it
+  # can be made active again by changing the end date. A value of 0 means deleted right after the end date is reached
+  purge-expired-user-roles-days: 30
 
 myconext:
   uri: "https://login.test2.eduid.nl/myconext/api/invite/provision-eduid"

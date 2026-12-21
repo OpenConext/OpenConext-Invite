@@ -1,6 +1,6 @@
 import {Badge} from "@surfnet/curve-react";
 import {isEmpty} from "./Utils";
-import {AUTHORITIES} from "./UserRole";
+import {activeUserRoles, AUTHORITIES} from "./UserRole";
 import {shortDateFromEpoch} from "./Date";
 import I18n from "../locale/I18n";
 import React from "react";
@@ -56,6 +56,6 @@ export const authorityForRole = (user, role) => {
     if (role.isUserRole && role.authority) {
         return role.authority;
     }
-    const userRole = (user.userRoles || []).find(userRole => userRole.role.id === role.id);
+    const userRole = activeUserRoles(user).find(userRole => userRole.role.id === role.id);
     return userRole ? userRole.authority : null;
 }

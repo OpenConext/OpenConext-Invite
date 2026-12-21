@@ -4,7 +4,7 @@ import React, {useEffect, useMemo, useRef, useState} from "react";
 import {Link, useLocation, useNavigate, useParams} from "react-router";
 import {useAppStore} from "../stores/AppStore";
 import I18n from "../locale/I18n";
-import {AUTHORITIES, isUserAllowed, urnFromRole} from "../utils/UserRole";
+import {activeUserRoles, AUTHORITIES, isUserAllowed, urnFromRole} from "../utils/UserRole";
 import Select from "react-select";
 import {
     allIdentityProviders,
@@ -113,15 +113,15 @@ export const RoleForm = () => {
                     newProviders = providersToOptions(res[newRole ? 0 : 1], I18n.locale);
                 } else if (user.institutionAdmin) {
                     newProviders = providersToOptions(distinctValues(user.applications.concat(
-                        user.userRoles.map(userRole => userRole.role.applicationMaps).flat()
+                        activeUserRoles(user).map(userRole => userRole.role.applicationMaps).flat()
                     ), "id"), I18n.locale);
                 } else if (!isEmpty(user.userApplications)) {
                     const applicationMaps = user.userApplications.map(userApplication => userApplication.applicationMap);
                     newProviders = providersToOptions(distinctValues(applicationMaps.concat(
-                        user.userRoles.map(userRole => userRole.role.applicationMaps).flat()
+                        activeUserRoles(user).map(userRole => userRole.role.applicationMaps).flat()
                     ), "id"), I18n.locale);
                 } else {
-                    newProviders = providersToOptions(distinctValues(user.userRoles
+                    newProviders = providersToOptions(distinctValues(activeUserRoles(user)
                         .map(userRole => userRole.role.applicationMaps).flat(), "id"), I18n.locale);
                 }
                 setProviders(newProviders);
