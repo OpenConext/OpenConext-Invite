@@ -52,6 +52,7 @@ public class EduIDController {
         }
         List<UserRole> userRoles = userRoleRepository.findByRoleInAndAuthority(roles, Authority.GUEST);
         Map<String, List<String>> roleNamesByEppn = userRoles.stream()
+                .filter(userRole -> !userRole.isExpired())
                 .filter(userRole -> {
                     String eppn = userRole.getUser().getEduPersonPrincipalName();
                     return eppn != null && eppn.endsWith(EDUID_SUFFIX);

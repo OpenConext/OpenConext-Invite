@@ -113,7 +113,10 @@ public class UserRoleController implements UserRoleResource {
         UserPermissions.assertRoleAccess(userFromDB, role, Authority.INVITER);
 
         List<UserRole> userRoles = userRoleRepository.findByRoleAndAuthorityIn(role, List.of(Authority.MANAGER, Authority.INSTITUTION_ADMIN));
-        return ResponseEntity.ok(userRoles.stream().map(userRole -> userRole.getUser().getEmail()).toList());
+        return ResponseEntity.ok(userRoles.stream()
+                .filter(userRole -> !userRole.isExpired())
+                .map(userRole -> userRole.getUser().getEmail())
+                .toList());
     }
 
     @GetMapping("/consequences/{roleId}")
@@ -201,21 +204,32 @@ public class UserRoleController implements UserRoleResource {
         User user = userOptional.orElseGet(() -> userRepository.save(new User(userRoleProvisioning)));
 
         List<UserRole> newUserRoles = roles.stream()
-                .map(role ->
-                        user.getUserRoles().stream()
-                                .noneMatch(userRole -> userRole.getRole().getId().equals(role.getId())) ?
-                                user.addUserRole(new UserRole(
-                                        apiUser.getName(),
-                                        user,
-                                        role,
-                                        userRoleProvisioning.intendedAuthority,
-                                        userRoleProvisioning.guestRoleIncluded,
-                                        role.deriveExpirationDate()))
-                                : null)
+                .map(role -> {
+                    Optional<UserRole> existingUserRole = user.userRoleForRole(role);
+                    if (existingUserRole.isEmpty()) {
+                        return user.addUserRole(new UserRole(
+                                apiUser.getName(),
+                                user,
+                                role,
+                                userRoleProvisioning.intendedAuthority,
+                                userRoleProvisioning.guestRoleIncluded,
+                                role.deriveExpirationDate()));
+                    }
+                    UserRole userRole = existingUserRole.get();
+                    if (!userRole.isExpired()) {
+                        return null;
+                    }
+                    userRole.reactivate(
+                            apiUser.getName(),
+                            userRoleProvisioning.intendedAuthority,
+                            userRoleProvisioning.guestRoleIncluded,
+                            role.deriveExpirationDate());
+                    return userRole;
+                })
                 .filter(Objects::nonNull)
                 .toList();
-        newUserRoles.stream().filter(userRole -> userRole.getId() == null)
-                .forEach(userRole -> this.userRoleAuditService.logAction(userRole, UserRoleAudit.ActionType.ADD));
+        newUserRoles.forEach(userRole -> this.userRoleAuditService.logAction(userRole,
+                userRole.getId() == null ? UserRoleAudit.ActionType.ADD : UserRoleAudit.ActionType.UPDATE));
         userRepository.save(user);
         AccessLogger.user(LOG, Event.Created, user);
 
@@ -236,9 +250,15 @@ public class UserRoleController implements UserRoleResource {
         }
         User userFromDB = userRepository.getReferenceById(user.getId());
         UserPermissions.assertValidInvitation(userFromDB, userRole.getAuthority(), List.of(userRole.getRole()));
-        userRole.setEndDate(updateUserRole.getEndDate());
+        boolean wasDeprovisioned = userRole.isDeprovisioned();
+        userRole.renew(updateUserRole.getEndDate());
         userRoleRepository.save(userRole);
         userRoleAuditService.logAction(userRole, UserRoleAudit.ActionType.UPDATE);
+        if (wasDeprovisioned && !userRole.isDeprovisioned()) {
+            //The expired userRole is made active again
+            provisioningService.newUserRequest(userRole.getUser());
+            provisioningService.updateGroupRequest(userRole, OperationType.add);
+        }
         //If there is a EVA provisioning, then update the account
         provisioningService.updateUserRoleRequest(userRole);
         return Results.createResult();

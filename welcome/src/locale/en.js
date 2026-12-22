@@ -25,6 +25,8 @@ const en = {
         title: "SURFconext Invite",
         subTitle: "Everything will be Owl right",
         support: "Support",
+        lightMode: "Light",
+        darkMode: "Dark",
         supportLink: "https://surf.nl",
         links: {
             login: "Log in",

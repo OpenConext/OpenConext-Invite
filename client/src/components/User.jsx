@@ -4,7 +4,7 @@ import {SearchField} from "./SearchField";
 import React, {useEffect, useRef, useState} from "react";
 import "./User.scss";
 import {dateFromEpoch} from "../utils/Date";
-import {AUTHORITIES, highestAuthority} from "../utils/UserRole";
+import {activeUserRoles, AUTHORITIES, highestAuthority} from "../utils/UserRole";
 import I18n from "../locale/I18n";
 import Logo from "./Logo";
 import {isEmpty} from "../utils/Utils";
@@ -120,15 +120,17 @@ export const User = ({user, other, config, currentUser, otherInstitutionAdmins})
     user.highestAuthority = I18n.t(`access.${highestAuthority(user, false)}`);
     const attributes = [["name"], ["sub"], ["eduPersonPrincipalName"], ["schacHomeOrganization"], ["email"], ["highestAuthority"],
         ["lastActivity", true]];
-    const filteredUserRoles = user.userRoles
-        .filter(filterUserRole)
+    //Expired roles are only shown on the profile of other users, the current user has no longer access to them
+    const visibleUserRoles = (other ? user.userRoles : activeUserRoles(user))
         .filter(role => role.authority !== AUTHORITIES.GUEST || currentUser.superUser);
+    const filteredUserRoles = visibleUserRoles
+        .filter(filterUserRole);
     const filteredApplications = (user.applications || []).filter(app => filterApplication(app, queryApplication));
     const filteredUserApplications = (user.userApplications || [])
         .map(app => app.applicationMap)
         .filter(app => !isEmpty(app) && filterApplication(app, queryUserApplication));
 
-    const hasRoles = !isEmpty(user.userRoles.filter(role => role.authority !== AUTHORITIES.GUEST || currentUser.superUser))
+    const hasRoles = !isEmpty(visibleUserRoles);
 
     return (
         <section className={"user"}>

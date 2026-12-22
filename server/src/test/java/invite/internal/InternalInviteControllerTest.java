@@ -572,6 +572,13 @@ class InternalInviteControllerTest extends AbstractTest {
     }
 
     @Test
+    void hasRolesExpiredUserRole() {
+        expireUserRoles(MANAGE_SUB, 1, false);
+        assertFalse(hasRoles(MANAGE_SUB));
+        assertTrue(rolesMine(MANAGE_SUB).isEmpty());
+    }
+
+    @Test
     void hasRolesApplicationManager() {
         assertTrue(hasRoles(APPLICATION_MANAGER_SUB));
     }

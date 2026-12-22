@@ -791,6 +791,45 @@ class CRMControllerTest extends AbstractMailTest {
     }
 
     @Test
+    void expiredCrmRole() {
+        this.seedCRMData();
+        expireUserRoles(KB_USER_SUB, 10, true);
+        UserRole expiredUserRole = findUserRole(KB_USER_SUB, "CRM_ROLE");
+
+        ProfileResponse profileResponse = given()
+                .when()
+                .auth().preemptive().basic("pdp", "secret")
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("uid", "guest")
+                .queryParam("idp", "kb.nl")
+                .get("/api/external/v1/invite/crm/profile")
+                .as(new TypeRef<>() {
+                });
+        assertEquals(0, profileResponse.profiles().getFirst().authorisations().size());
+
+        //A new sync from CRM must make the role active again
+        CRMRole crmRole = new CRMRole(expiredUserRole.getRole().getCrmRoleId(), "SUPER_ADMIN", SUPER_ADMIN_NAME);
+        String response = given()
+                .when()
+                .accept(ContentType.JSON)
+                .header(API_KEY_HEADER, "secret")
+                .contentType(ContentType.JSON)
+                .body(createCrmContact(CRM_CONTACT_ID, CRM_ORGANIZATION_ID, crmRole, "guest", "kb.nl", true))
+                .post("/crm/profile")
+                .then()
+                .extract()
+                .asString();
+        assertEquals("updated", response);
+
+        assertEquals(2, userRepository.findBySubIgnoreCase(KB_USER_SUB).get().getUserRoles().size());
+        UserRole userRole = findUserRole(KB_USER_SUB, "CRM_ROLE");
+        assertEquals(expiredUserRole.getId(), userRole.getId());
+        assertFalse(userRole.isExpired());
+        assertFalse(userRole.isDeprovisioned());
+    }
+
+    @Test
     void profileWithUidIdpForAttributeAggregation() {
         this.seedCRMData();
         ProfileResponse profileResponse = given()

@@ -86,4 +86,19 @@ class ProfileControllerTest extends AbstractTest {
                 .then()
                 .statusCode(403);
     }
+
+    @Test
+    void rolesExpired() {
+        expireUserRoles(GUEST_SUB, 1, false);
+        List<UserRoleProfile> roles = given()
+                .when()
+                .auth().preemptive().basic("profile", "secret")
+                .accept(ContentType.JSON)
+                .contentType(ContentType.JSON)
+                .queryParam("collabPersonId", GUEST_SUB)
+                .get("/api/external/v1/profile")
+                .as(new TypeRef<>() {
+                });
+        assertEquals(0, roles.size());
+    }
 }

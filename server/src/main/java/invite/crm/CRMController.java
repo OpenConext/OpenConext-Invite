@@ -340,17 +340,18 @@ public class CRMController implements ApplicationResource {
         } else if (StringUtils.hasText(crmOrganisationId) && StringUtils.hasText(crmRoleName)) {
             users = organisationRepository.findByCrmOrganisationId(crmOrganisationId)
                     .map(organisation -> userRoleRepository.findByRoleCrmRoleNameAndRoleOrganisation(crmRoleName, organisation))
-                    .map(userRoles -> userRoles.stream().map(userRole -> userRole.getUser()).toList())
+                    .map(userRoles -> userRoles.stream().filter(userRole -> !userRole.isExpired()).map(userRole -> userRole.getUser()).toList())
                     .orElse(Collections.emptyList());
         } else if (StringUtils.hasText(crmRoleName)) {
             users = roleRepository.findByCrmRoleName(crmRoleName).stream()
                     .flatMap(role -> userRoleRepository.findByRole(role).stream()
+                            .filter(userRole -> !userRole.isExpired())
                             .map(userRole -> userRole.getUser()))
                     .toList();
         } else if (StringUtils.hasText(crmOrganisationId)) {
             users = organisationRepository.findByCrmOrganisationId(crmOrganisationId)
                     .map(organisation -> userRoleRepository.findByRoleOrganisation(organisation))
-                    .map(userRoles -> userRoles.stream().map(userRole -> userRole.getUser()).toList())
+                    .map(userRoles -> userRoles.stream().filter(userRole -> !userRole.isExpired()).map(userRole -> userRole.getUser()).toList())
                     .orElse(Collections.emptyList());
         } else {
             users = userRepository.findByOrganisationNotNull();
@@ -381,6 +382,7 @@ public class CRMController implements ApplicationResource {
                                                 "guid", user.getOrganisation().getCrmOrganisationId()
                                         ),
                                         user.getUserRoles().stream()
+                                                .filter(userRole -> !userRole.isExpired())
                                                 .map(userRole -> userRole.getRole())
                                                 .filter(role -> StringUtils.hasText(role.getCrmRoleId()))
                                                 .map(role -> new Authorisation(
@@ -411,6 +413,7 @@ public class CRMController implements ApplicationResource {
         userRepository.findByOrganisation(organisation)
                 .forEach(user -> {
                             boolean hasCRMRole = user.getUserRoles().stream()
+                                    .filter(userRole -> !userRole.isExpired())
                                     .anyMatch(userRole -> StringUtils.hasText(userRole.getRole().getCrmRoleId()));
                             CRMStatusCode crmStatusCode = hasCRMRole ? CRMStatusCode.Paired : CRMStatusCode.NotPaired;
                             String crmContactId = user.getCrmContactId();
@@ -671,10 +674,15 @@ public class CRMController implements ApplicationResource {
         List<Role> roles = convertCrmRolesToInviteRoles(crmContact, newCrmRoles, organisation);
         roles
                 .forEach(role -> {
-                    UserRole userRole = new UserRole(Authority.GUEST, role);
-                    user.addUserRole(userRole);
+                    //The syncCrmRoles does not return roles for active userRoles, an existing userRole is therefore expired
+                    Optional<UserRole> expiredUserRole = user.userRoleForRole(role);
+                    UserRole userRole = expiredUserRole
+                            .orElseGet(() -> user.addUserRole(new UserRole(Authority.GUEST, role)));
+                    expiredUserRole.ifPresent(existing ->
+                            existing.reactivate(existing.getInviter(), Authority.GUEST, false, null));
 
-                    userRoleAuditService.logAction(userRole, UserRoleAudit.ActionType.ADD);
+                    userRoleAuditService.logAction(userRole,
+                            expiredUserRole.isPresent() ? UserRoleAudit.ActionType.UPDATE : UserRoleAudit.ActionType.ADD);
                     this.provisioningService.updateGroupRequest(userRole, OperationType.add);
                 });
         userRepository.save(user);
@@ -725,7 +733,9 @@ public class CRMController implements ApplicationResource {
             }
             return isDeleted;
         });
+        //Expired roles are not current, they need to be granted again
         List<Role> currentRoles = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
                 .map(userRole -> userRole.getRole())
                 .toList();
         // Return all the new CRM roles

@@ -2,33 +2,47 @@ import React from "react";
 import "./RoleCard.scss";
 import Logo from "./Logo";
 import I18n from "../locale/I18n";
-import {Badge, Button} from "@surfnet/curve-react";
+import {Badge} from "@surfnet/curve-react";
+import {ArrowRightIcon} from "@phosphor-icons/react";
 import {isEmpty, sanitizeURL} from "../utils/Utils";
 
-export const RoleCard = ({application, isNew = false}) => {
-
-    const launch = e => {
-        const href = sanitizeURL(application.landingPage);
-        if (e.metaKey || e.ctrlKey) {
-            window.open(href, '_blank');
-        } else {
-            window.location.href = href;
-        }
+const launchUrl = landingPage => {
+    if (isEmpty(landingPage)) {
+        return null;
     }
+    try {
+        return sanitizeURL(landingPage);
+    } catch {
+        return null;
+    }
+}
 
-    return (
-        <div className="application-card">
+//The whole card is a link to the landing page of the application, if there is one
+export const RoleCard = ({application, isNew = false}) => {
+    const href = launchUrl(application.landingPage);
+
+    const content = (
+        <>
             <Logo src={application.logo} alt={application.name} className="provider"/>
             <div className="application-info">
                 <div className="application-title">
-                    <h3>{application.name}</h3>
-                    {isNew && <Badge variant="info">{I18n.t("proceed.new")}</Badge>}
+                    <div className="application-name">
+                        <h3>{application.name}</h3>
+                        {isNew && <Badge variant="info">{I18n.t("proceed.new")}</Badge>}
+                    </div>
+                    {href && <span className="open-link">
+                        {I18n.t("proceed.launch")}
+                        <ArrowRightIcon aria-hidden="true"/>
+                    </span>}
                 </div>
                 <p className="organisation">{application.organisation}</p>
                 <p className="description">{application.description}</p>
             </div>
-            {!isEmpty(application.landingPage) &&
-                <Button variant="outline" onClick={launch}>{I18n.t("proceed.launch")}</Button>}
-        </div>
+        </>
     );
+
+    if (href) {
+        return <a className="application-card clickable" href={href}>{content}</a>;
+    }
+    return <div className="application-card">{content}</div>;
 }

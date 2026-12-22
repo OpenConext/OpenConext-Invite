@@ -9,8 +9,8 @@ export const Profile = () => {
 
     return (
         <div className="mod-profile">
+            <Welcome user={user}/>
             <div className="profile-container">
-                <Welcome user={user}/>
                 <User user={user}/>
             </div>
         </div>);

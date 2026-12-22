@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Institution admins, role creators and invitation form restyled and aligned with Access
 - Invitation mails aligned with the Access mails
 - New internal endpoints for the Access and eduID dashboard integrations
+- Expired user roles are kept for a configurable number of days (`cron.purge-expired-user-roles-days`, default 30) before
+  they are deleted. In this period they have no effect, are visible in the overview and can be made active again by
+  changing the end date
 - Migrated to Spring Boot 4.2.0 and resolved deprecations
 - Dependency updates (DOMPurify, cross-spawn, minimatch, react-router)
 

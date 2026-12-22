@@ -1,7 +1,22 @@
+//White band over the full width of the page, the content is aligned with the content below
 .welcome {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+    width: 100%;
+    background-color: var(--background);
+
+    .welcome-inner {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 0;
+
+        @media (max-width: 1040px) {
+            padding: 32px 15px;
+        }
+    }
 
     .avatar {
         display: flex;
@@ -12,6 +27,7 @@
         height: 64px;
         border-radius: 32px;
         background-color: #e4e9f8;
+        color: #0a0a0a;
         font-size: 24px;
         line-height: 32px;
         font-weight: 600;
@@ -24,21 +40,22 @@
 
         h1 {
             margin: 0;
-            font-size: 32px;
+            font-size: 36px;
             line-height: 40px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .logged-in-via {
             display: flex;
-            gap: 6px;
-            font-size: 14px;
-            line-height: 20px;
-            color: var(--muted-foreground);
+            flex-wrap: wrap;
+            column-gap: 6px;
+            font-size: 16px;
+            line-height: 24px;
 
             a {
                 font-weight: 500;
                 text-decoration: none;
+                color: var(--primary-strong);
             }
         }
     }

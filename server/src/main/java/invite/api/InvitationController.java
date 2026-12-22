@@ -357,13 +357,24 @@ public class InvitationController implements InvitationResource {
          * need to send the updateRoleRequests for each new Role of this user.
          */
         List<UserRole> newUserRoles = new ArrayList<>();
+        List<UserRole> reactivatedUserRoles = new ArrayList<>();
         User inviter = invitation.getInviter();
         invitation.getRoles()
                 .forEach(invitationRole -> {
                     Role role = invitationRole.getRole();
                     Optional<UserRole> optionalUserRole = user.getUserRoles().stream()
                             .filter(userRole -> userRole.getRole().getId().equals(role.getId())).findFirst();
-                    if (optionalUserRole.isPresent()) {
+                    if (optionalUserRole.isPresent() && optionalUserRole.get().isExpired()) {
+                        //Accepting an invitation for an expired role is the same as accepting it for a new role
+                        UserRole userRole = optionalUserRole.get();
+                        userRole.reactivate(
+                                inviter != null ? inviter.getName() : invitation.getRemoteApiUser(),
+                                intendedAuthority,
+                                invitation.isGuestRoleIncluded(),
+                                invitation.getRoleExpiryDate());
+                        userRoleAuditService.logAction(userRole, UserRoleAudit.ActionType.UPDATE);
+                        reactivatedUserRoles.add(userRole);
+                    } else if (optionalUserRole.isPresent()) {
                         UserRole userRole = optionalUserRole.get();
                         Authority currentAuthority = userRole.getAuthority();
                         //Only act upon different authorities
@@ -424,6 +435,8 @@ public class InvitationController implements InvitationResource {
         userRepository.save(user);
         AccessLogger.user(LOG, Event.Created, user);
         newUserRoles.forEach(userRole -> userRoleAuditService.logAction(userRole, UserRoleAudit.ActionType.ADD));
+        //From here on, there is no difference between new and reactivated userRoles
+        newUserRoles.addAll(reactivatedUserRoles);
 
         //Only interact with the provisioning service if there is a guest role
         boolean isGuest = user.getUserRoles().stream()

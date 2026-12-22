@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.security.SecureRandom;
 import java.util.*;
+import java.time.Instant;
 
 import static invite.AbstractTest.ORGANISATION_GUID;
 import static java.util.Collections.emptyList;
@@ -134,6 +135,22 @@ class UserPermissionsTest extends WithApplicationTest {
         Role role = new Role("name", "description", application(identifier, EntityType.SAML20_SP), 365, false, false);
         role.setId(random.nextLong());
         assertThrows(UserRestrictionException.class, () -> UserPermissions.assertRoleAccess(user, role, Authority.MANAGER));
+    }
+
+    @Test
+    void expiredUserRolesDoNotGiveAnyRights() {
+        User user = userWithRole(Authority.MANAGER, UUID.randomUUID().toString());
+        UserRole userRole = user.getUserRoles().iterator().next();
+        Role role = userRole.getRole();
+        UserPermissions.assertAuthority(user, Authority.MANAGER);
+        UserPermissions.assertRoleAccess(user, role, Authority.MANAGER);
+        UserPermissions.assertValidInvitation(user, Authority.GUEST, List.of(role));
+
+        userRole.setEndDate(Instant.now().minusSeconds(60));
+
+        assertThrows(UserRestrictionException.class, () -> UserPermissions.assertAuthority(user, Authority.MANAGER));
+        assertThrows(UserRestrictionException.class, () -> UserPermissions.assertRoleAccess(user, role, Authority.MANAGER));
+        assertThrows(UserRestrictionException.class, () -> UserPermissions.assertValidInvitation(user, Authority.GUEST, List.of(role)));
     }
 
     @Test

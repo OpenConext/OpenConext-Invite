@@ -231,6 +231,10 @@ public class ProvisioningServiceDefault implements ProvisioningService {
     @Override
     public void deleteUserRoleRequest(UserRole userRole) {
         LOG.info(String.format("Provisioning deleteUserRoleRequest for role %s", userRole.getId()));
+        if (userRole.isDeprovisioned()) {
+            LOG.info(String.format("UserRole %s is already deprovisioned", userRole.getId()));
+            return;
+        }
         getProvisionings(userRole.getUser())
                 .stream()
                 .filter(this::hasEvaHook)
@@ -274,12 +278,12 @@ public class ProvisioningServiceDefault implements ProvisioningService {
          * roles. We need all provisionings of the Role, but we need to check for each user which provisionings needs to
          * be excluded from the deprovision.
          */
-        List<UserRole> userRoles = userRoleRepository.findByRole(role);
+        List<UserRole> userRoles = findProvisionedUserRoles(role);
         userRoles.forEach(userRole -> {
             User user = userRole.getUser();
             List<ManageIdentifier> otherManageIdentifiers = user.getUserRoles().stream()
                     .filter(otherUserRole -> !otherUserRole.getId().equals(userRole.getId()))
-                    .map(otherUserRole -> user.manageIdentifierSet(userRole))
+                    .map(otherUserRole -> user.manageIdentifierSet(otherUserRole))
                     .flatMap(Collection::stream)
                     .toList();
             // Provisionings that are used by any other userRoles are filtered out
@@ -338,6 +342,10 @@ public class ProvisioningServiceDefault implements ProvisioningService {
             //We only provision GUEST users
             return;
         }
+        if (userRole.isDeprovisioned()) {
+            LOG.info(String.format("UserRole %s is already deprovisioned", userRole.getId()));
+            return;
+        }
         Role role = userRole.getRole();
         List<Provisioning> provisionings = getProvisionings(role).stream()
                 .toList();
@@ -349,7 +357,7 @@ public class ProvisioningServiceDefault implements ProvisioningService {
                             List<UserRole> userRoles = new ArrayList<>();
                             if (provisioning.isScimUpdateRolePutMethod()) {
                                 //We need all userRoles for a PUT and we only provision guests
-                                userRoles = userRoleRepository.findByRole(userRole.getRole())
+                                userRoles = findProvisionedUserRoles(userRole.getRole())
                                         .stream()
                                         .filter(userRoleDB -> userRoleDB.getAuthority().equals(Authority.GUEST) || userRoleDB.isGuestRoleIncluded())
                                         .collect(Collectors.toCollection(ArrayList::new));
@@ -446,7 +454,7 @@ public class ProvisioningServiceDefault implements ProvisioningService {
                                 .findByManageProvisioningIdAndRole(provisioning.getId(), newRole);
                     }
                     provisionedGroupOptional.ifPresent(provisionedGroup -> {
-                        List<UserRole> userRoles = userRoleRepository.findByRole(newRole);
+                        List<UserRole> userRoles = findProvisionedUserRoles(newRole);
                         this.sendGroupPutRequest(provisioning, provisionedGroup, userRoles, newRole, OperationType.replace);
                     });
                 });
@@ -548,6 +556,12 @@ public class ProvisioningServiceDefault implements ProvisioningService {
             RequestEntity<String> requestEntity = new RequestEntity<>(request, httpHeaders(provisioning), httpMethod, uri);
             doExchange(requestEntity, apiType, mapParameterizedTypeReference, provisioning);
         }
+    }
+
+    private List<UserRole> findProvisionedUserRoles(Role role) {
+        return userRoleRepository.findByRole(role).stream()
+                .filter(userRole -> !userRole.isDeprovisioned())
+                .toList();
     }
 
     private List<Provisioning> getProvisionings(User user) {

@@ -5,6 +5,8 @@ import invite.AbstractTest;
 import invite.model.Invitation;
 import invite.model.User;
 import invite.model.UserRoleAudit;
+import invite.model.RemoteProvisionedUser;
+import invite.model.UserRole;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -14,8 +16,11 @@ import java.time.Instant;
 import java.time.Period;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 
 class ResourceCleanerTest extends AbstractTest {
 
@@ -65,6 +70,55 @@ class ResourceCleanerTest extends AbstractTest {
 
         resourceCleaner.clean();
         assertEquals(beforeUserRoles, userRoleRepository.count() + 3);
+    }
+
+    @Test
+    void expiredUserRolesAreDeprovisionedButNotDeleted() throws JsonProcessingException {
+        long beforeUserRoles = userRoleRepository.count();
+        expireUserRoles(GUEST_SUB, 10, false);
+
+        //All roles share the same provisioning
+        User guest = userRepository.findBySubIgnoreCase(GUEST_SUB).get();
+        String remoteIdentifier = UUID.randomUUID().toString();
+        remoteProvisionedUserRepository.save(new RemoteProvisionedUser(guest, remoteIdentifier, "7"));
+
+        stubForManageProvisioning(List.of("1"));
+        stubForCreateScimRole();
+        stubForCreateScimUser();
+        stubForUpdateScimRole();
+        stubForDeleteScimUser();
+        stubForProvisionEduID(UUID.randomUUID().toString());
+
+        resourceCleaner.clean();
+
+        assertEquals(beforeUserRoles, userRoleRepository.count());
+        assertTrue(userRepository.findBySubIgnoreCase(GUEST_SUB).get().getUserRoles().stream()
+                .allMatch(UserRole::isDeprovisioned));
+        //Only after the last userRole is deprovisioned, the user is no longer in use
+        assertTrue(remoteProvisionedUserRepository.findByManageProvisioningIdAndUser("7", guest).isEmpty());
+        verify(1, deleteRequestedFor(urlPathEqualTo("/api/scim/v2/Users/" + remoteIdentifier)));
+
+        int requests = scimRequests();
+        resourceCleaner.clean();
+
+        assertEquals(beforeUserRoles, userRoleRepository.count());
+        //Already deprovisioned, nothing left to do
+        assertEquals(requests, scimRequests());
+    }
+
+    @Test
+    void deprovisionedUserRolesAreDeleted() {
+        long beforeUserRoles = userRoleRepository.count();
+        expireUserRoles(GUEST_SUB, 31, true);
+
+        resourceCleaner.clean();
+
+        assertEquals(beforeUserRoles - 3, userRoleRepository.count());
+        assertEquals(0, scimRequests());
+    }
+
+    private int scimRequests() {
+        return findAll(anyRequestedFor(urlPathMatching("/api/scim/v2/(.*)"))).size();
     }
 
     @Test

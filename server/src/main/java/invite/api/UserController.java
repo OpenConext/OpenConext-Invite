@@ -177,6 +177,7 @@ public class UserController {
         LOG.debug(String.format("/access-organizations for user %s", user.getEduPersonPrincipalName()));
 
         Map<String, Long> roleCountPerOrganizationGUID = user.getUserRoles().stream()
+                .filter(userRole -> !userRole.isExpired())
                 .filter(userRole -> userRole.getAuthority().hasEqualOrHigherRights(Authority.INVITER))
                 .map(UserRole::getRole)
                 .filter(role -> StringUtils.hasText(role.getOrganizationGUID()))
