@@ -50,8 +50,8 @@ export const Proceed = () => {
 
     return (
         <div className="mod-proceed mod-profile">
+            <Welcome user={user}/>
             <div className="profile-container">
-                <Welcome user={user}/>
                 {inviteRedeemUrl && <Alert variant="info">
                     <AlertDescription>
                         <p className="invite-feedback">{I18n.t("invitationAccept.inviteRedeemUrl")}</p>

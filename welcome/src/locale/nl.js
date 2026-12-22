@@ -25,6 +25,8 @@ const nl = {
         title: "SURFconext Invite",
         subTitle: "Alles gaat uilstekend",
         support: "Support",
+        lightMode: "Licht",
+        darkMode: "Donker",
         supportLink: "https://surf.nl",
         links: {
             login: "Inloggen",

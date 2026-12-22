@@ -4,14 +4,35 @@
     gap: 20px;
     box-sizing: border-box;
     width: 100%;
-    height: 146px;
-    padding: 20px;
+    padding: 24px;
     overflow: hidden;
-    background-color: white;
+    color: var(--foreground);
+    text-decoration: none;
+    background-color: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 
-    img.provider, svg {
+    &.clickable {
+        cursor: pointer;
+        transition: box-shadow 150ms ease-in-out, border-color 150ms ease-in-out;
+
+        &:hover {
+            border-color: var(--primary-strong);
+            box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.08);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--primary-strong);
+            outline-offset: 2px;
+        }
+
+        &:hover .open-link {
+            text-decoration: underline;
+        }
+    }
+
+    img.provider, > svg {
         flex-shrink: 0;
         width: 72px;
         height: 72px;
@@ -22,16 +43,22 @@
     .application-info {
         flex: 1 1 0;
         min-width: 0;
-        height: 100%;
         display: flex;
         flex-direction: column;
         gap: 4px;
-        overflow: hidden;
 
         .application-title {
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: space-between;
+            gap: 16px;
+
+            .application-name {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
+            }
 
             h3 {
                 margin: 0;
@@ -42,6 +69,21 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
+
+            .open-link {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                flex-shrink: 0;
+                color: var(--primary-strong);
+                font-weight: 500;
+                line-height: 24px;
+
+                svg {
+                    width: 16px;
+                    height: 16px;
+                }
+            }
         }
 
         p.organisation {
@@ -51,19 +93,12 @@
         }
 
         p.description {
-            flex: 1 1 0;
-            min-height: 0;
-            overflow: hidden;
             line-height: 24px;
+            overflow: hidden;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             word-break: break-word;
         }
-    }
-
-    button {
-        flex-shrink: 0;
-        min-width: 120px;
     }
 }
