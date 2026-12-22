@@ -929,10 +929,10 @@
   resolved "https://registry.yarnpkg.com/@standard-schema/spec/-/spec-1.1.0.tgz#a79b55dbaf8604812f52d140b2c9ab41bc150bb8"
   integrity sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==
 
-"@surfnet/curve-react@^6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@surfnet/curve-react/-/curve-react-6.0.0.tgz#563a3283542ce479f0b7fc287ed2bf74fdd9c57c"
-  integrity sha512-sf2haQ/bxaTY0uwwvcdCeHFCVNBslFfTssfmHAeE5TiOW0457upe2pWyswVL7tOyokT5EvcIaIIxWp3MxZfbGw==
+"@surfnet/curve-react@^6.0.1":
+  version "6.1.0"
+  resolved "https://registry.yarnpkg.com/@surfnet/curve-react/-/curve-react-6.1.0.tgz#4fb73808d9fe7fdc48eff72d91c8af8b61a93162"
+  integrity sha512-Byo0cJOHxp1X7x503PFLlWMm1MElO0B+87iJPAjf6w30f4uH52GMS+++n8qJoh5VwmnJ271eemFviwwl2UKvpQ==
   dependencies:
     "@tanstack/react-table" "^9.3.1"
     clsx "2.1.1"
