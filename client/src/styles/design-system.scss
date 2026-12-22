@@ -194,3 +194,53 @@ svg.info-tooltip {
     height: 1rem;
     flex-shrink: 0;
 }
+
+// react-select ships its own light palette and knows nothing about dark mode
+:root.dark {
+    .select-inner__control:not(.select-inner__control--is-disabled) {
+        background-color: var(--bg-base);
+    }
+
+    .search-filter .input-select-inner:not(:focus-within) {
+        border-color: var(--border-field);
+    }
+
+    .select-inner__single-value,
+    .select-inner__input-container {
+        color: var(--fg);
+    }
+
+    .select-inner__indicator:hover {
+        color: var(--fg);
+    }
+
+    .select-inner__menu {
+        background-color: var(--bg-raised);
+        border: 1px solid var(--border);
+    }
+
+    .select-inner__option {
+        &.select-inner__option--is-focused,
+        &:active {
+            background-color: var(--bg-hover);
+        }
+
+        &.select-inner__option--is-selected {
+            color: var(--fg);
+            background-color: color-mix(in srgb, var(--fg) 18%, transparent);
+        }
+    }
+
+    .select-inner__multi-value {
+        background-color: var(--bg-raised);
+
+        .select-inner__multi-value__label {
+            color: var(--fg);
+        }
+
+        .select-inner__multi-value__remove:hover {
+            color: var(--fg-danger);
+            background-color: var(--bg-hover);
+        }
+    }
+}

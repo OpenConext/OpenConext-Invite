@@ -28,14 +28,14 @@ section.copy-to-clipboard {
 
 div.copied {
     position: absolute;
-    background-color: var(--fg-subtle);
+    background-color: var(--bg-inverse);
     opacity: 1;
     border-radius: 6px;
     max-width: 280px;
     word-break: break-word;
     font-size: .875rem;
     line-height: calc(18 / 14);
-    color: white;
+    color: var(--fg-on-inverse);
     padding: 4px;
     right: -6px;
     top: -20px;

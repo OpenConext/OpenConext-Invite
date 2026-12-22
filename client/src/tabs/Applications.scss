@@ -6,16 +6,8 @@ div.mod-applications {
     table.applications {
         thead {
             th {
-                &.logo {
-                    width: 50px;
-                }
-
                 &.name {
                     width: 30%;
-                }
-
-                &.organization {
-                    width: 25%;
                 }
 
                 &.roleCount {
@@ -37,13 +29,6 @@ div.mod-applications {
 
                 a {
                     font-weight: normal;
-                }
-
-                &.logo {
-                    img {
-                        width: 40px;
-                        height: auto;
-                    }
                 }
             }
 
